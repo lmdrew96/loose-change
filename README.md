@@ -17,6 +17,10 @@ Capture must never require a decision. No tagging, no titling, no categorizing a
 
 ## Screens
 
+### 0. Landing (signed out)
+
+`/` is public. Signed out, it shows a one-page explainer (what it is, how capture → inbox → triage → keep/discard works, the MCP server) with Sign up / Sign in. Signed in, `/` is Record, unchanged. A signed-out share or shortcut link (`/?share_text=…`, `/?mode=text`) still goes through sign-in, so the capture isn't lost. The proxy tags the landing response with `x-loose-change-landing` so the service worker never caches it as the offline shell.
+
 ### 1. Record (landing screen)
 
 One primary action: a large central record button.
