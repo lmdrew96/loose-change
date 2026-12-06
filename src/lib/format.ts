@@ -3,7 +3,7 @@
  * when they hit it, so the UI can say "500+" instead of reporting a wrong
  * exact number.
  *
- * Accepts a bare number too. Vercel and Convex deploy independently, so there
+ * Accepts a bare number too. The frontend and Convex deploy independently, so there
  * is always a window where the browser runs new client code against older
  * functions — this query returned a plain number before the cap existed, and
  * destructuring one silently produced the string "undefined" in the nav.

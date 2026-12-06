@@ -9,7 +9,7 @@ Frictionless voice/text capture for stray thoughts that hit while driving, falli
 - **Auth**: Clerk
 - **Language**: TypeScript
 - **Transcription**: AssemblyAI
-- **Deployment**: Cloudflare Workers via OpenNext (moving from Vercel; see Deploying)
+- **Deployment**: Cloudflare Workers via OpenNext
 
 ## Core Principle
 
@@ -179,24 +179,18 @@ Six capabilities are deliberately app-only:
 
 ## Deploying
 
-A push to `main` deploys the Convex functions and the frontend together. `vercel.json` sets Vercel's build command to:
+Loose Change runs on Cloudflare Workers, built with `@opennextjs/cloudflare` (`wrangler.jsonc`, `open-next.config.ts`). A push to `main` deploys the Convex functions and the frontend together through the Workers Builds git connection: build command `pnpm cf:ci`, deploy command `npx wrangler deploy`.
 
-- **Production builds**: `npx convex deploy --cmd 'pnpm build' --cmd-url-env-var-name NEXT_PUBLIC_CONVEX_URL`. Convex pushes functions first (typecheck, codegen, schema), then runs `next build` with the production deployment's URL injected. If the Convex push fails, the whole build fails, so a frontend can never ship expecting functions the backend doesn't have.
-- **Preview builds**: plain `pnpm build`, no Convex deploy. Previews can't overwrite production functions.
+- **`main`**: `cf:ci` runs `npx convex deploy --cmd 'pnpm cf:build' --cmd-url-env-var-name NEXT_PUBLIC_CONVEX_URL`. Convex pushes functions first (typecheck, codegen, schema), then runs the OpenNext build with the production deployment's URL injected. If the Convex push fails, the whole build fails, so a frontend can never ship expecting functions the backend doesn't have.
+- **Other branches** (or no `CONVEX_DEPLOY_KEY`): build only, no Convex deploy, so they can't overwrite production functions.
 
-The Vercel variable must be named exactly `CONVEX_DEPLOY_KEY`. Putting the key in `CONVEX_DEPLOYMENT` makes the deploy fail with a 401 (`MissingAccessToken`).
+The build variable must be named exactly `CONVEX_DEPLOY_KEY`. Putting the key in `CONVEX_DEPLOYMENT` makes the deploy fail with a 401 (`MissingAccessToken`).
 
-`pnpm build` locally is just `next build` and never deploys anything. Use `npx convex dev` for the dev deployment.
-
-### Cloudflare Workers (replacing Vercel)
-
-The app is built for Workers with `@opennextjs/cloudflare` (`wrangler.jsonc`, `open-next.config.ts`). Workers Builds should run `pnpm cf:ci` as its build command and `npx wrangler deploy` as its deploy command. `cf:ci` does the same job as the Vercel build above: on `main` with a `CONVEX_DEPLOY_KEY` build variable it runs `convex deploy --cmd 'pnpm cf:build'`; on any other branch, or without the key, it only builds. Set the key only when Vercel stops deploying, so the two never race.
-
-`pnpm build` stays plain `next build` so Vercel keeps working until cutover. `pnpm cf:preview` runs the real Worker locally under workerd.
+`pnpm build` is plain `next build` and never deploys anything; `pnpm cf:preview` runs the real Worker locally under workerd. Use `npx convex dev` for a dev deployment (note that `.env.local` may point at production).
 
 Auth uses `src/middleware.ts` (edge), not Next 16's `proxy.ts`: OpenNext's support for the Node-runtime proxy is experimental. Next prints a deprecation notice for it; that's expected.
 
-Once the git connection exists, deploy only through it. A local `wrangler deploy` overwrites the dashboard's routes and variables.
+Deploy only through the git connection. A local `wrangler deploy` overwrites the dashboard's routes and variables, and every route must stay declared in `wrangler.jsonc` or the next deploy drops it.
 
 Convex refuses to deploy if `auth.config.ts` references an env var the target deployment doesn't have, but it does **not** check the others (they're read at runtime). When adding a Convex env var, set it on the production deployment in the Convex dashboard *before* pushing code that reads it.
 
@@ -204,26 +198,15 @@ Convex refuses to deploy if `auth.config.ts` references an env var the target de
 
 These live in two different places.
 
-### Vercel (Project → Settings → Environment Variables)
-
-| Variable | Description | Required |
-|---|---|---|
-| `CONVEX_DEPLOY_KEY` | Production deploy key (Convex dashboard → production deployment → Settings → Deploy keys). Scope to **Production only**. | Yes |
-| `NEXT_PUBLIC_CONVEX_URL` | Convex deployment URL. Injected by `convex deploy` on production builds; still needed for preview builds. | Yes |
-| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Clerk auth | Yes |
-| `CLERK_SECRET_KEY` | Clerk auth | Yes |
-| `NEXT_PUBLIC_CLERK_SIGN_IN_URL` / `NEXT_PUBLIC_CLERK_SIGN_UP_URL` | `/sign-in` and `/sign-up` (embedded pages, not Clerk's hosted portal) | Yes |
-| `MCP_SHARED_SECRET` | Authenticates the MCP route to Convex. Must be identical to the Convex value. | Yes |
-
 ### Cloudflare (Worker → Settings)
 
-Public values (`NEXT_PUBLIC_*`) are in `wrangler.jsonc` `vars` and mirrored as build-time fallbacks in `next.config.ts`; keep the two in sync.
+Public values (`NEXT_PUBLIC_*`, Clerk sign-in/up paths) are in `wrangler.jsonc` `vars` and mirrored as build-time fallbacks in `next.config.ts`; keep the two in sync. Runtime secrets go under **Variables and Secrets**; build variables never reach the running Worker.
 
 | Variable | Where | Description |
 |---|---|---|
 | `CLERK_SECRET_KEY` | Worker secret | Clerk auth (production instance) |
 | `MCP_SHARED_SECRET` | Worker secret | Must match the Convex value |
-| `CONVEX_DEPLOY_KEY` | Build variable (secret) | Production deploy key; set at cutover (see Deploying) |
+| `CONVEX_DEPLOY_KEY` | Build variable (secret) | Production deploy key (Convex dashboard → production deployment → Settings → Deploy keys) |
 
 ### Convex (dashboard → deployment → Settings → Environment Variables)
 
@@ -232,7 +215,7 @@ Public values (`NEXT_PUBLIC_*`) are in `wrangler.jsonc` `vars` and mirrored as b
 | `CLERK_JWT_ISSUER_DOMAIN` | Clerk JWT template issuer; read by `auth.config.ts` | Yes |
 | `ASSEMBLYAI_API_KEY` | Transcription | Yes |
 | `ASSEMBLYAI_WEBHOOK_SECRET` | Any long random string. Authenticates AssemblyAI's webhook calls; without it, new voice memos are marked failed. | Yes |
-| `MCP_SHARED_SECRET` | Must match the Vercel value, or every MCP call fails "Invalid MCP secret" | Yes |
+| `MCP_SHARED_SECRET` | Must match the Worker secret, or every MCP call fails "Invalid MCP secret" | Yes |
 | `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` / `VAPID_SUBJECT` | Web push reminders | Yes |
 
 Locally, `.env.local` holds both sets (see `.env.example`) and `CONVEX_DEPLOYMENT` is written by `npx convex dev`.
