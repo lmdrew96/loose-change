@@ -15,7 +15,7 @@ const STEPS = [
   {
     Icon: ArchiveIcon,
     title: "Kept",
-    body: "Keep what matters and it's searchable forever, with optional reminders that resurface kept ideas. Discard comes with a 30-day undo.",
+    body: "Keep what matters and it's searchable forever, with optional reminders that resurface kept ideas. Delete comes with a 30-day undo.",
   },
 ] as const;
 

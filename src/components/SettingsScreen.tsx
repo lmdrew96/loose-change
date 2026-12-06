@@ -252,7 +252,7 @@ export function SettingsScreen() {
         <ul className="list-disc space-y-1 pl-5 text-sm text-beaver">
           <li>Everything waiting in Sort stays, audio included, until you sort it.</li>
           <li>Once sorted, a voice memo&rsquo;s audio is kept for 30 days. The transcript stays.</li>
-          <li>Discarded captures can be restored from Kept › Discarded for 30 days, then they&rsquo;re removed.</li>
+          <li>Deleted captures can be restored from Kept › Deleted for 30 days, then they&rsquo;re removed for good.</li>
         </ul>
       </section>
 

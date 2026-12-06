@@ -166,7 +166,7 @@ export function SortFocus() {
         <button
           onClick={handleDiscard}
           disabled={!entry}
-          className="min-h-12 rounded-lg bg-engineering text-sm text-white disabled:opacity-30"
+          className="min-h-12 rounded-lg border border-olive text-sm text-beaver hover:text-neutral-100 disabled:opacity-30"
         >
           Delete
         </button>
@@ -190,7 +190,7 @@ export function SortFocus() {
 
 type FocusEntry = Doc<"entries"> & { audioUrl: string | null };
 
-// Swipe right = Keep, left = Discard, alongside the four buttons which stay as
+// Swipe right = Keep, left = Delete, alongside the buttons which stay as
 // the explicit fallback affordance. Drag state lives here rather than in the
 // parent so remounting on a new entry resets it — see the key at the call site.
 const SWIPE_THRESHOLD = 80;
@@ -270,7 +270,7 @@ function FocusCard({
       // the nav bar without any of them going below the fold — lower on a
       // phone, where the grid takes two rows.
       className={`flex max-h-[50vh] w-full max-w-md sm:max-h-[60vh] cursor-grab touch-pan-y flex-col rounded-lg border p-6 active:cursor-grabbing ${
-        intent === "keep" ? "border-gold" : intent === "discard" ? "border-engineering" : "border-olive"
+        intent === "keep" ? "border-gold" : intent === "discard" ? "border-beaver" : "border-olive"
       }`}
     >
       {/* Colour alone carried the swipe intent, which is both a
@@ -282,7 +282,7 @@ function FocusCard({
           intent === "keep"
             ? "text-gold opacity-100"
             : intent === "discard"
-              ? "text-engineering opacity-100"
+              ? "text-beaver opacity-100"
               : "opacity-0"
         }`}
       >

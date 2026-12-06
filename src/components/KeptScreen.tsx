@@ -5,7 +5,6 @@ import { useSearchParams } from "next/navigation";
 import { useConvexAuth, useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
-import { TrashIcon } from "@/components/icons";
 import { EntryCard, SkeletonCards } from "@/components/EntryCard";
 import { KeptSearch } from "@/components/KeptSearch";
 import { SettingsLink } from "@/components/AppNav";
@@ -21,7 +20,7 @@ const PAGE_SIZE = 20;
 const TABS = [
   { status: "kept", label: STATUS_LABELS.kept, empty: "Nothing kept yet." },
   { status: "promoted", label: STATUS_LABELS.promoted, empty: "Nothing sent to another app yet." },
-  { status: "discarded", label: STATUS_LABELS.discarded, empty: "Nothing discarded." },
+  { status: "discarded", label: STATUS_LABELS.discarded, empty: "Nothing deleted." },
 ] as const;
 
 type Status = (typeof TABS)[number]["status"];
@@ -47,7 +46,7 @@ function loadCursorStack(status: Status): (string | null)[] {
 }
 
 /**
- * Where things end up: kept, sent on, or discarded, plus search across all of
+ * Where things end up: kept, sent on, or deleted, plus search across all of
  * it. Search used to be its own tab; it lives here now because "find that
  * thing I caught" is the same job as browsing what you kept.
  */
@@ -198,14 +197,10 @@ function KeptBrowse() {
                   >
                     Back to Sort
                   </button>
-                  {/* The same 30-day discard Triage and Search offer. It was
-                      labelled "Delete" here, which implied it was permanent. */}
-                  <button
-                    onClick={() => void discard(entry._id)}
-                    aria-label="Discard"
-                    className="flex h-11 w-11 items-center justify-center rounded-full text-beaver hover:text-engineering"
-                  >
-                    <TrashIcon size={16} />
+                  {/* The same 30-day soft delete as everywhere else, in the same
+                      calm style: the undo is the safety net, not a red button. */}
+                  <button onClick={() => void discard(entry._id)} className="inline-flex min-h-11 items-center px-2 text-sm text-beaver hover:text-neutral-100">
+                    Delete
                   </button>
                 </>
               )

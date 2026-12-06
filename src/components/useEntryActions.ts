@@ -28,10 +28,10 @@ export function useEntryActions() {
   }
 
   async function discard(entryId: EntryId): Promise<void> {
-    const result = await runAction("Couldn't discard that — try again.", () => discardEntry({ entryId }));
+    const result = await runAction("Couldn't delete that — try again.", () => discardEntry({ entryId }));
     if (!result.ok) return;
     showToast({
-      message: "Discarded — you can also restore it from Kept › Discarded for 30 days.",
+      message: "Deleted. You can restore it from Kept › Deleted for 30 days.",
       durationMs: 6000,
       action: { label: "Undo", onClick: () => void restore(entryId) },
     });

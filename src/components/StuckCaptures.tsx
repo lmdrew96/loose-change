@@ -47,7 +47,7 @@ function StuckCaptureRow({ capture }: { capture: PendingCapture }) {
       await deletePendingCapture(capture.localId);
     } catch (err) {
       console.error("Couldn't discard stuck capture:", capture.localId, err);
-      setError("Couldn't discard it — try again.");
+      setError("Couldn't delete it — try again.");
     }
   }
 
@@ -76,7 +76,7 @@ function StuckCaptureRow({ capture }: { capture: PendingCapture }) {
         {confirming ? (
           <>
             <button onClick={handleDiscard} className="min-h-11 rounded-lg bg-engineering px-4 text-sm text-white">
-              Yes, discard
+              Yes, delete for good
             </button>
             <button
               onClick={() => setConfirming(false)}
@@ -90,7 +90,7 @@ function StuckCaptureRow({ capture }: { capture: PendingCapture }) {
             onClick={() => setConfirming(true)}
             className="min-h-11 rounded-lg border border-olive px-4 text-sm text-beaver hover:text-gold"
           >
-            Discard
+            Delete
           </button>
         )}
       </div>
@@ -98,7 +98,7 @@ function StuckCaptureRow({ capture }: { capture: PendingCapture }) {
           reached the server, so the copy on this device is the only one. */}
       {confirming && (
         <p className="mt-2 text-xs text-beaver">
-          This capture only exists on this device. Discarding it deletes it for good.
+          This capture only exists on this device, so deleting it can&rsquo;t be undone.
         </p>
       )}
       <p role="status" aria-live="polite" className="text-xs text-engineering">
@@ -140,7 +140,7 @@ export function StuckCaptures() {
     <section id="stuck-captures" className="mb-8">
       <h2 className="mb-2 text-sm font-medium text-beaver">Captures that couldn&rsquo;t sync</h2>
       <p className="mb-3 text-sm text-beaver">
-        These have failed to upload several times. They&rsquo;ll keep trying on their own — discard one only if
+        These have failed to upload several times. They&rsquo;ll keep trying on their own — delete one only if
         you&rsquo;re sure it&rsquo;s not coming through.
       </p>
       <button

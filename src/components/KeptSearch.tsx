@@ -3,7 +3,6 @@
 import { useSearchParams } from "next/navigation";
 import { useConvexAuth, useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
-import { TrashIcon } from "@/components/icons";
 import { EntryCard, SkeletonCards } from "@/components/EntryCard";
 import { useEntryActions } from "@/components/useEntryActions";
 import { STATUS_LABELS, type EntryStatus } from "@/lib/labels";
@@ -106,12 +105,8 @@ export function KeptSearch({ query }: { query: string }) {
                         Keep
                       </button>
                     )}
-                    <button
-                      onClick={() => void discard(entry._id)}
-                      aria-label="Discard"
-                      className="flex h-11 w-11 items-center justify-center rounded-full text-beaver hover:text-engineering"
-                    >
-                      <TrashIcon size={16} />
+                    <button onClick={() => void discard(entry._id)} className="inline-flex min-h-11 items-center px-2 text-sm text-beaver hover:text-neutral-100">
+                      Delete
                     </button>
                   </>
                 )}

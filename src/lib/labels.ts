@@ -12,7 +12,7 @@ export const STATUS_LABELS: Record<EntryStatus, string> = {
   untriaged: "To sort",
   kept: "Kept",
   promoted: "Sent on",
-  discarded: "Discarded",
+  discarded: "Deleted",
 };
 
 // Every destination an entry can carry. The last three are only reachable
