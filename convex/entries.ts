@@ -19,6 +19,7 @@ const promotedToValidator = v.union(
       v.literal("threadnotes"),
       v.literal("tangle"),
       v.literal("chaospatch"),
+      v.literal("kenning"),
     );
 
 type PromotedTo =
@@ -26,7 +27,8 @@ type PromotedTo =
   | "controlledchaos"
   | "threadnotes"
   | "tangle"
-  | "chaospatch";
+  | "chaospatch"
+  | "kenning";
 
 async function requireOwnedEntry(
   ctx: MutationCtx | QueryCtx,
@@ -169,6 +171,8 @@ async function returnToInboxHandler(ctx: MutationCtx, userId: string, entryId: I
   await ctx.db.patch(entryId, {
     status: "untriaged",
     promotedTo: null,
+    promotedRef: undefined,
+    promotedUrl: undefined,
     discardedAt: null,
     discardedFromStatus: undefined,
     // Untriaged entries keep their audio indefinitely — same as undoDiscard.
@@ -216,7 +220,15 @@ async function markPromotedHandler(
   destination: PromotedTo,
 ) {
   await requireOwnedEntry(ctx, userId, entryId);
-  await ctx.db.patch(entryId, { status: "promoted", promotedTo: destination, triagedAt: Date.now() });
+  // A bare mark (lc_mark_promoted) records where it went but not what was
+  // created there, so any link from an earlier Send is cleared.
+  await ctx.db.patch(entryId, {
+    status: "promoted",
+    promotedTo: destination,
+    promotedRef: undefined,
+    promotedUrl: undefined,
+    triagedAt: Date.now(),
+  });
 }
 
 // Only a timeout is retryable. "failed" covers bad keys, API errors and

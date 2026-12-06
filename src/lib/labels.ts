@@ -15,20 +15,35 @@ export const STATUS_LABELS: Record<EntryStatus, string> = {
   discarded: "Discarded",
 };
 
-// Mirrors lc_mark_promoted's destination enum exactly. The first two keep
-// their fixed positions in focus mode's action grid; the rest live behind a
-// disclosure so every destination the MCP tool accepts is reachable in the app.
-// `url` is where "Open <App>" goes after a Send — a plain link, since none of
-// these apps is known to accept prefilled text (the clipboard is the handoff).
-export const DESTINATIONS: readonly { id: Destination; label: string; primary: boolean; url: string }[] = [
-  { id: "kindling", label: "Kindling", primary: true, url: "https://kindling.adhdesigns.dev" },
-  { id: "controlledchaos", label: "ControlledChaos", primary: true, url: "https://controlledchaos.adhdesigns.dev" },
-  { id: "threadnotes", label: "ThreadNotes", primary: false, url: "https://research.adhdesigns.dev" },
-  { id: "tangle", label: "Tangle", primary: false, url: "https://tangle.adhdesigns.dev" },
-  { id: "chaospatch", label: "ChaosPatch", primary: false, url: "https://chaospatch.adhdesigns.dev" },
+// Every destination an entry can carry. The last three are only reachable
+// through lc_mark_promoted now, but entries already sent there still need a
+// name.
+const DESTINATION_LABELS: Record<Destination, string> = {
+  kindling: "Kindling",
+  controlledchaos: "ControlledChaos",
+  kenning: "Kenning",
+  threadnotes: "ThreadNotes",
+  tangle: "Tangle",
+  chaospatch: "ChaosPatch",
+};
+
+// The apps the in-app Send writes to for real (convex/sendTargets.ts).
+export type SendDestination = "kindling" | "controlledchaos" | "kenning";
+export const SEND_DESTINATIONS: readonly { id: SendDestination; label: string }[] = [
+  { id: "kindling", label: "Kindling" },
+  { id: "controlledchaos", label: "ControlledChaos" },
+  { id: "kenning", label: "Kenning" },
 ];
 
-export const destinationLabel = (id: Destination): string =>
-  DESTINATIONS.find((d) => d.id === id)?.label ?? id;
+// Kindling's own names for its kinds ("app-feature" is "Development" there).
+export type KindlingKind = "story" | "app-feature" | "research" | "reading" | "essay" | "other";
+export const KINDLING_KIND_OPTIONS: readonly { id: KindlingKind; label: string }[] = [
+  { id: "other", label: "Other" },
+  { id: "app-feature", label: "Development" },
+  { id: "story", label: "Story" },
+  { id: "essay", label: "Essay" },
+  { id: "research", label: "Research" },
+  { id: "reading", label: "Reading" },
+];
 
-export const destinationUrl = (id: Destination): string | undefined => DESTINATIONS.find((d) => d.id === id)?.url;
+export const destinationLabel = (id: Destination): string => DESTINATION_LABELS[id] ?? id;

@@ -140,6 +140,16 @@ export function EntryCard({
           the transcript would squeeze it to a sliver on a phone. */}
       {actions && <div className="mt-1 flex flex-wrap items-center justify-end gap-1">{actions}</div>}
 
+      {expanded && entry.status === "promoted" && entry.promotedTo && entry.promotedUrl && (
+        <a
+          href={entry.promotedUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-2 inline-flex min-h-11 items-center text-sm text-gold underline"
+        >
+          View in {destinationLabel(entry.promotedTo)}
+        </a>
+      )}
       {expanded && !editing && <TranscriptActions entry={entry} onEdit={() => setEditing(true)} />}
       {expanded && isVoice && entry.audioUrl && <AudioPlayer src={entry.audioUrl} />}
       {expanded && entry.transcriptionStatus === "timed_out" && entry.audioStorageId !== null && (

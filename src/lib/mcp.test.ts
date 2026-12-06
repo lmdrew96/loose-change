@@ -119,7 +119,7 @@ const UI_SURFACE: Record<string, string> = {
   lc_discard: "SortScreen card Delete; SortFocus Delete, D key, swipe left; KeptScreen + KeptSearch trash",
   lc_undo_discard: "Delete undo toast; KeptScreen Restore; KeptSearch Restore",
   lc_return_to_inbox: "Sort undo toast after Keep/Send; KeptScreen + KeptSearch Back to Sort",
-  lc_mark_promoted: "SortScreen card Send…; SortFocus destination buttons + More destinations disclosure",
+  lc_mark_promoted: "Send… sheet (Sort card + focus mode): writes into the app, then records it here",
   lc_retry_transcription: "EntryCard — expand a timed-out voice memo, Try transcribing again",
   lc_update_transcript: "EntryCard (Sort ⋯ or expand) + focus card — Edit transcript, Save",
   lc_revert_transcript: "EntryCard + focus card — Revert to original on an edited transcript",
@@ -136,6 +136,8 @@ const UI_ONLY: Record<string, string> = {
   "focus mode skip": "moves an ephemeral cursor, persists nothing",
   "download all captures":
     "a file handed to the person's device; MCP clients already page through the same entries with lc_list_inbox and lc_list_archive",
+  "send connections (Settings)":
+    "stores another app's write-token URL server-side; an MCP client already holds its own connection to each app",
   "stuck capture inspect/discard": "the capture lives only in this device's IndexedDB and never reached the server",
 };
 

@@ -47,8 +47,15 @@ export default defineSchema({
       v.literal("threadnotes"),
       v.literal("tangle"),
       v.literal("chaospatch"),
+      v.literal("kenning"),
       v.null(),
     ),
+    // What the in-app Send created in the destination app: its id there and a
+    // link to it ("View in Kindling"). Absent on entries promoted before Send
+    // wrote for real, on ones marked via lc_mark_promoted, and once an entry
+    // goes back to Sort.
+    promotedRef: v.optional(v.string()),
+    promotedUrl: v.optional(v.string()),
     discardedAt: v.union(v.number(), v.null()),
     // What status to restore on undoDiscard — discard is now reachable from
     // kept (not just untriaged via Triage), so a hardcoded "back to
@@ -83,6 +90,16 @@ export default defineSchema({
       searchField: "transcript",
       filterFields: ["userId", "status"],
     }),
+
+  // Where Send writes to, per person: each app's own connector URL (the
+  // token-in-URL MCP endpoint they already give Claude). Secret — it grants
+  // write access to that app — so it is never sent back to the browser.
+  connections: defineTable({
+    userId: v.string(),
+    app: v.union(v.literal("kindling"), v.literal("controlledchaos"), v.literal("kenning")),
+    url: v.string(),
+    createdAt: v.number(),
+  }).index("by_user_app", ["userId", "app"]),
 
   mcpTokens: defineTable({
     userId: v.string(),

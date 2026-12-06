@@ -7,8 +7,8 @@ import { api } from "../../convex/_generated/api";
 import { EntryCard, SkeletonCards, type EntryWithAudio } from "@/components/EntryCard";
 import { SettingsLink } from "@/components/AppNav";
 import { SortFocus } from "@/components/SortFocus";
+import { SendSheet } from "@/components/SendSheet";
 import { useEntryActions } from "@/components/useEntryActions";
-import { DESTINATIONS } from "@/lib/labels";
 import { replaceQueryParams } from "@/lib/urlState";
 
 const PAGE_SIZE = 20;
@@ -87,9 +87,9 @@ function SortList() {
 }
 
 function SortCard({ entry }: { entry: EntryWithAudio }) {
-  const { keep, discard, sendViaClipboard } = useEntryActions();
+  const { keep, discard } = useEntryActions();
   const [editing, setEditing] = useState(false);
-  const [choosingDestination, setChoosingDestination] = useState(false);
+  const [sending, setSending] = useState(false);
 
   const actionClass = "inline-flex min-h-11 items-center px-2 text-sm";
 
@@ -102,9 +102,9 @@ function SortCard({ entry }: { entry: EntryWithAudio }) {
         actions={
           <>
             <button
-              onClick={() => setChoosingDestination((v) => !v)}
+              onClick={() => setSending(true)}
               disabled={!entry.transcript}
-              aria-expanded={choosingDestination}
+              aria-haspopup="dialog"
               className={`${actionClass} font-medium text-gold disabled:opacity-30`}
             >
               Send…
@@ -127,19 +127,7 @@ function SortCard({ entry }: { entry: EntryWithAudio }) {
           </>
         }
       />
-      {choosingDestination && (
-        <div className="mt-1 flex flex-wrap gap-2 rounded-lg border border-olive p-2" role="group" aria-label="Send to">
-          {DESTINATIONS.map((d) => (
-            <button
-              key={d.id}
-              onClick={() => void sendViaClipboard(entry, d.id)}
-              className="min-h-11 rounded-lg bg-olive px-3 text-sm text-white"
-            >
-              {d.label}
-            </button>
-          ))}
-        </div>
-      )}
+      {sending && <SendSheet entry={entry} onClose={() => setSending(false)} />}
     </div>
   );
 }

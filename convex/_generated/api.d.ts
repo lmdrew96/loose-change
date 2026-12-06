@@ -11,11 +11,14 @@
 import type * as authHelpers from "../authHelpers.js";
 import type * as crons from "../crons.js";
 import type * as entries from "../entries.js";
+import type * as http from "../http.js";
 import type * as mcpTokens from "../mcpTokens.js";
 import type * as push from "../push.js";
 import type * as pushData from "../pushData.js";
 import type * as reminderSchedule from "../reminderSchedule.js";
 import type * as retention from "../retention.js";
+import type * as send from "../send.js";
+import type * as sendTargets from "../sendTargets.js";
 import type * as transcription from "../transcription.js";
 
 import type {
@@ -28,11 +31,14 @@ declare const fullApi: ApiFromModules<{
   authHelpers: typeof authHelpers;
   crons: typeof crons;
   entries: typeof entries;
+  http: typeof http;
   mcpTokens: typeof mcpTokens;
   push: typeof push;
   pushData: typeof pushData;
   reminderSchedule: typeof reminderSchedule;
   retention: typeof retention;
+  send: typeof send;
+  sendTargets: typeof sendTargets;
   transcription: typeof transcription;
 }>;
 

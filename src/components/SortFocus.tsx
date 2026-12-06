@@ -9,7 +9,7 @@ import { AudioPlayer } from "@/components/AudioPlayer";
 import { TranscriptActions, TranscriptEditor, isEdited } from "@/components/TranscriptEditor";
 import { SkeletonCards, transcriptPlaceholder } from "@/components/EntryCard";
 import { useEntryActions } from "@/components/useEntryActions";
-import { DESTINATIONS, type Destination } from "@/lib/labels";
+import { SendSheet } from "@/components/SendSheet";
 import { formatCount } from "@/lib/format";
 
 /**
@@ -59,8 +59,8 @@ export function SortFocus() {
     status === "LoadingMore" ||
     (cursor >= results.length && status === "CanLoadMore");
 
-  const { keep, discard, sendViaClipboard } = useEntryActions();
-  const [showAllDestinations, setShowAllDestinations] = useState(false);
+  const { keep, discard } = useEntryActions();
+  const [sendOpen, setSendOpen] = useState(false);
 
   // Deliberately does not mutate: a skipped entry stays untriaged and comes
   // back next session. Being able to say "not now" is the whole point — one
@@ -71,8 +71,8 @@ export function SortFocus() {
     setSkipped((n) => n + 1);
   }
 
-  // Every decision here gets the same Undo. Keep and Send used to commit
-  // silently, and nothing could put an entry back in the Inbox afterwards.
+  // Keep and Delete get an Undo. Send has none: it writes into another app,
+  // which an undo here couldn't take back.
   async function handleKeep() {
     if (!entry) return;
     await keep(entry._id, { undoable: true });
@@ -83,16 +83,14 @@ export function SortFocus() {
     await discard(entry._id);
   }
 
-  async function handleSendTo(destination: Destination) {
-    if (!entry) return;
-    await sendViaClipboard(entry, destination);
-  }
 
   // Batch-triage speedup for desktop sessions (README frames sorting as a
   // batch/later activity). Ignored while typing — the transcript editor
   // lives on this screen, and a "k" in a correction mustn't keep the entry.
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
+      // The send sheet has its own buttons; a "k" there mustn't keep the card.
+      if (sendOpen) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.target instanceof HTMLElement && e.target.closest("textarea, input, [contenteditable]")) return;
       if (e.key === "k" || e.key === "K") void handleKeep();
@@ -148,10 +146,16 @@ export function SortFocus() {
         )}
       </div>
 
-      {/* Two by two on a phone so "ControlledChaos" fits unabbreviated; one
-          row on wider screens. The order — and so each action's position —
-          is the same either way. */}
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      {/* One row, the same order as the actions on each card in the list. */}
+      <div className="grid grid-cols-3 gap-2">
+        <button
+          onClick={() => setSendOpen(true)}
+          disabled={!entry?.transcript}
+          aria-haspopup="dialog"
+          className="min-h-12 rounded-lg bg-olive text-sm text-white disabled:opacity-30"
+        >
+          Send…
+        </button>
         <button
           onClick={handleKeep}
           disabled={!entry}
@@ -166,36 +170,9 @@ export function SortFocus() {
         >
           Delete
         </button>
-        {DESTINATIONS.filter((d) => d.primary).map((d) => (
-          <button
-            key={d.id}
-            onClick={() => handleSendTo(d.id)}
-            disabled={!entry?.transcript}
-            className="min-h-12 rounded-lg bg-olive text-sm text-white disabled:opacity-30"
-          >
-            {d.label}
-          </button>
-        ))}
       </div>
-      {/* The other destinations lc_mark_promoted accepts. Behind a toggle so
-          the four primary actions keep their fixed positions, but nothing the
-          MCP tool can record is unreachable from the app. */}
-      {showAllDestinations && (
-        <div className="mt-2 grid grid-cols-3 gap-2">
-          {DESTINATIONS.filter((d) => !d.primary).map((d) => (
-            <button
-              key={d.id}
-              onClick={() => handleSendTo(d.id)}
-              disabled={!entry?.transcript}
-              className="min-h-11 rounded-lg border border-olive text-sm text-beaver hover:text-gold disabled:opacity-30"
-            >
-              {d.label}
-            </button>
-          ))}
-        </div>
-      )}
 
-      <div className="mt-2 flex items-center justify-center gap-4">
+      <div className="mt-2 flex items-center justify-center">
         <button
           onClick={handleSkip}
           disabled={!entry}
@@ -203,14 +180,8 @@ export function SortFocus() {
         >
           Skip for now →
         </button>
-        <button
-          onClick={() => setShowAllDestinations((v) => !v)}
-          aria-expanded={showAllDestinations}
-          className="min-h-11 rounded-full px-4 text-sm text-beaver hover:text-gold"
-        >
-          {showAllDestinations ? "Fewer destinations" : "More destinations"}
-        </button>
       </div>
+      {sendOpen && entry && <SendSheet entry={entry} onClose={() => setSendOpen(false)} />}
       {/* Keyboard shortcuts only mean anything with a keyboard. */}
       <p className="mt-1 hidden text-center text-xs text-beaver sm:block">K keep · D delete · S skip</p>
     </div>

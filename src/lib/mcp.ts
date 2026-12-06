@@ -149,7 +149,7 @@ export const TOOLS = [
         entry_id: { type: "string" },
         destination: {
           type: "string",
-          enum: ["kindling", "controlledchaos", "threadnotes", "tangle", "chaospatch"],
+          enum: ["kindling", "controlledchaos", "kenning", "threadnotes", "tangle", "chaospatch"],
         },
       },
       required: ["entry_id", "destination"],
@@ -218,7 +218,7 @@ export class ToolError extends Error {
 const STATUSES = ["untriaged", "kept", "discarded", "promoted"] as const;
 type Status = (typeof STATUSES)[number];
 
-const DESTINATIONS = ["kindling", "controlledchaos", "threadnotes", "tangle", "chaospatch"] as const;
+const DESTINATIONS = ["kindling", "controlledchaos", "kenning", "threadnotes", "tangle", "chaospatch"] as const;
 type Destination = (typeof DESTINATIONS)[number];
 
 const asDestination = (v: unknown): Destination | undefined =>

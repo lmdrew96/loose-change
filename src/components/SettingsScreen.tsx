@@ -7,6 +7,7 @@ import { api } from "../../convex/_generated/api";
 import { StuckCaptures } from "@/components/StuckCaptures";
 import { ExportCaptures } from "@/components/ExportCaptures";
 import { ReminderSettings } from "@/components/ReminderSettings";
+import { SendConnections } from "@/components/SendConnections";
 import { getOwnPendingCaptures } from "@/lib/offlineQueue";
 import { STATUS_LABELS } from "@/lib/labels";
 import { setTonesEnabled, useTonesEnabled } from "@/lib/recordingFeedback";
@@ -191,6 +192,8 @@ export function SettingsScreen() {
       </section>
 
       <StuckCaptures />
+
+      <SendConnections />
 
       {/* The same breakdown lc_get_stats returns. Plain counts, no charts, no
           streaks, no framing about being behind — the README rules those out,

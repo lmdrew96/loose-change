@@ -2,9 +2,9 @@
 
 import { useMutation } from "convex/react";
 import { api } from "../../convex/_generated/api";
-import type { Doc, Id } from "../../convex/_generated/dataModel";
+import type { Id } from "../../convex/_generated/dataModel";
 import { useRunAction, useToast } from "@/components/Toast";
-import { STATUS_LABELS, destinationLabel, destinationUrl, type Destination } from "@/lib/labels";
+import { STATUS_LABELS } from "@/lib/labels";
 
 type EntryId = Id<"entries">;
 
@@ -20,7 +20,6 @@ export function useEntryActions() {
   const discardEntry = useMutation(api.entries.discardEntry);
   const undoDiscard = useMutation(api.entries.undoDiscard);
   const returnToInboxMutation = useMutation(api.entries.returnToInbox);
-  const markPromoted = useMutation(api.entries.markPromoted);
 
   async function restore(entryId: EntryId): Promise<void> {
     const result = await runAction("Couldn't restore that — try again.", () => undoDiscard({ entryId }));
@@ -47,10 +46,9 @@ export function useEntryActions() {
 
   // Shows an Undo that puts the entry back in Sort. Used after decisions made
   // from Sort, where "undo" and "back to Sort" are the same thing.
-  function offerUndoToInbox(entryId: EntryId, message: string, link?: { label: string; href: string }): void {
+  function offerUndoToInbox(entryId: EntryId, message: string): void {
     showToast({
       message,
-      link,
       durationMs: 6000,
       action: { label: "Undo", onClick: () => void returnToInbox(entryId) },
     });
@@ -63,33 +61,5 @@ export function useEntryActions() {
     else showToast({ message: "Kept" });
   }
 
-  async function sendViaClipboard(entry: Pick<Doc<"entries">, "_id" | "transcript">, destination: Destination) {
-    if (!entry.transcript) return;
-    const entryId = entry._id;
-    const label = destinationLabel(destination);
-
-    // The clipboard IS the handoff to the other app, so a failed copy must not
-    // mark the entry promoted — and must not fail silently either. writeText
-    // rejects on a non-secure context, a denied permission, or an iOS Safari
-    // gesture-window miss, and an unhandled rejection here just looks like a
-    // dead button.
-    try {
-      await navigator.clipboard.writeText(entry.transcript);
-    } catch {
-      showToast({ message: `Couldn't copy to clipboard — ${label} wasn't updated` });
-      return;
-    }
-
-    // The text is already on the clipboard, so say that too — otherwise a
-    // failed mark reads as if the whole send failed.
-    const result = await runAction(`Copied, but couldn't mark it sent to ${label} — try again.`, () =>
-      markPromoted({ entryId, destination }),
-    );
-    if (!result.ok) return;
-    // Saves the manual app switch. Opens in a new tab so Sort stays put.
-    const url = destinationUrl(destination);
-    offerUndoToInbox(entryId, `Copied — paste into ${label}`, url ? { label: `Open ${label}`, href: url } : undefined);
-  }
-
-  return { keep, discard, restore, returnToInbox, offerUndoToInbox, sendViaClipboard, runAction, showToast };
+  return { keep, discard, restore, returnToInbox, offerUndoToInbox, runAction, showToast };
 }
