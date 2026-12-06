@@ -262,8 +262,8 @@ export function SettingsScreen() {
         <section className="mb-8">
           <h2 className="mb-2 text-sm font-medium text-beaver">Reminders</h2>
           <p className="mb-3 text-sm text-beaver">
-            A notification resurfacing a random idea you&rsquo;ve kept, at a time you pick — not a nag about
-            your inbox, just a nudge to revisit something you already decided mattered. The time is per device.
+            A notification when thoughts are waiting in Sort, at a time you pick. It says how many and
+            quotes the oldest one, and if Sort is empty it stays quiet. The time is per device.
           </p>
           <button
             onClick={handleTogglePush}

@@ -111,7 +111,7 @@ Two scheduled Convex functions, both daily.
 
 ## Reminders
 
-Optional push notifications (Settings → Reminders) that resurface a random **kept** idea. They never nag about the inbox. Each device picks **once a week** (day + hour) or **every 3 days** (hour), in its own timezone.
+Optional push notifications (Settings → Reminders) about captures **waiting in Sort**: how many, plus the oldest one. Nothing is sent when Sort is empty, and tapping one opens Sort. Each device picks **once a week** (day + hour) or **every 3 days** (hour), in its own timezone.
 
 An hourly cron (`convex/crons.ts`) runs `push.sendReminders`, which checks each subscription against `convex/reminderSchedule.ts` in the subscription's local time:
 - A reminder is due from its hour for a 3-hour window, so a local hour skipped by DST or a missed run doesn't lose the week.

@@ -118,25 +118,25 @@ self.addEventListener("fetch", (event) => {
   );
 });
 
-// Reminder pushes carry { title, body, entryId } — see convex/push.ts.
+// Reminder pushes carry { title, body, url } — see convex/push.ts. Older
+// ones carried { entryId } for a kept entry instead.
 self.addEventListener("push", (event) => {
   if (!event.data) return;
-  const { title, body, entryId } = event.data.json();
+  const { title, body, url, entryId } = event.data.json();
   event.waitUntil(
     self.registration.showNotification(title, {
       body,
       icon: "/icons/icon-192.png",
-      data: { entryId },
+      data: { url, entryId },
     }),
   );
 });
 
-// Open the entry the notification was about. It used to open /search, which
-// presents an empty input — so the one idea the reminder existed to resurface
-// was the one thing the screen didn't show you.
+// A reminder opens Sort, where the waiting captures are. A notification
+// delivered before that change still opens the kept entry it named.
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const entryId = event.notification.data?.entryId;
-  const url = entryId ? `/kept?entry=${encodeURIComponent(entryId)}` : "/kept";
-  event.waitUntil(self.clients.openWindow(url));
+  const { url, entryId } = event.notification.data ?? {};
+  const target = url ?? (entryId ? `/kept?entry=${encodeURIComponent(entryId)}` : "/sort");
+  event.waitUntil(self.clients.openWindow(target));
 });

@@ -30,7 +30,7 @@ const selectClass =
   "min-h-11 rounded-lg border border-olive bg-jungle px-3 text-base text-neutral-100 outline-none focus:border-gold";
 
 /**
- * When this device's reminder arrives. A resurfacing nudge that lands at a
+ * When this device's reminder arrives. A nudge that lands at a
  * bad moment gets swiped away unread, so the timing is the user's to pick.
  */
 export function ReminderSettings({ endpoint }: { endpoint: string }) {

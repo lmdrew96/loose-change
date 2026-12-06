@@ -6,9 +6,9 @@ import { internal } from "./_generated/api";
 import { isReminderDue, resolveSchedule } from "./reminderSchedule";
 
 // Runs hourly. Sends to each device whose own schedule, in its own timezone,
-// says now — one push carrying a random already-kept entry as a gentle
-// "remember this?". Never a nudge about the untriaged backlog (README rules
-// that kind of nag out).
+// says now: one push saying how much is waiting in Sort, quoting the oldest
+// capture there. Nothing is sent when Sort is empty. (Until v0.21.0 this
+// resurfaced a random kept entry instead.)
 export const sendReminders = internalAction({
   args: {},
   handler: async (ctx) => {
@@ -37,8 +37,8 @@ export const sendReminders = internalAction({
       }
       if (!due) continue;
 
-      const entry = await ctx.runQuery(internal.pushData.getRandomKeptEntry, { userId: sub.userId });
-      if (!entry) continue;
+      const waiting = await ctx.runQuery(internal.pushData.getSortReminder, { userId: sub.userId });
+      if (!waiting) continue;
 
       const claimed = await ctx.runMutation(internal.pushData.claimReminder, {
         id: sub._id,
@@ -49,8 +49,8 @@ export const sendReminders = internalAction({
 
       const payload = JSON.stringify({
         title: "Loose Change",
-        body: entry.transcript ?? "You kept an idea — take another look?",
-        entryId: entry.entryId,
+        body: reminderBody(waiting.count, waiting.capped, waiting.oldest),
+        url: "/sort",
       });
 
       try {
@@ -74,3 +74,15 @@ export const sendReminders = internalAction({
     }
   },
 });
+
+const SNIPPET_MAX = 100;
+
+// Plain and countable: how many, plus enough of one capture to jog memory.
+// A voice memo still transcribing has no text yet, so it isn't quoted.
+function reminderBody(count: number, capped: boolean, oldest: string | null): string {
+  const howMany = capped ? `${count}+ thoughts are` : count === 1 ? "1 thought is" : `${count} thoughts are`;
+  if (!oldest) return `${howMany} waiting in Sort.`;
+  const line = oldest.replace(/\s+/g, " ").trim();
+  const snippet = line.length > SNIPPET_MAX ? `${line.slice(0, SNIPPET_MAX - 1).trimEnd()}…` : line;
+  return count === 1 ? `${howMany} waiting in Sort: “${snippet}”` : `${howMany} waiting in Sort. Oldest: “${snippet}”`;
+}

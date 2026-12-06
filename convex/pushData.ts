@@ -132,24 +132,29 @@ export const deleteSubscriptionById = internalMutation({
   },
 });
 
-// Pool the reminder draws from. Deliberately the most recent N kept entries
-// rather than the whole archive: it bounds the scan, and a nudge to revisit
-// something from the last few hundred keeps is more useful than one pulled
-// uniformly from years of history.
-const REMINDER_POOL = 200;
+// Past this many the reminder just says "100+": an exact figure isn't worth
+// an unbounded scan.
+const REMINDER_COUNT_CAP = 100;
 
-export const getRandomKeptEntry = internalQuery({
+/**
+ * What a reminder says: how much is waiting in Sort, and the oldest waiting
+ * capture (the one most likely to be forgotten). Null when Sort is empty, so
+ * nothing is sent.
+ */
+export const getSortReminder = internalQuery({
   args: { userId: v.string() },
   handler: async (ctx, { userId }) => {
-    const kept = await ctx.db
+    const waiting = await ctx.db
       .query("entries")
-      .withIndex("by_user_status_createdAt", (q) => q.eq("userId", userId).eq("status", "kept"))
-      .order("desc")
-      .take(REMINDER_POOL);
-    if (kept.length === 0) return null;
-    const pick = kept[Math.floor(Math.random() * kept.length)];
-    // The id travels with the push so tapping it can open this exact entry
-    // rather than dumping the user in the archive to go find it.
-    return { entryId: pick._id, transcript: pick.transcript };
+      .withIndex("by_user_status_createdAt", (q) => q.eq("userId", userId).eq("status", "untriaged"))
+      .take(REMINDER_COUNT_CAP + 1);
+    if (waiting.length === 0) return null;
+    // The index is ascending by createdAt, so the first row is the oldest.
+    const oldest = waiting[0];
+    return {
+      count: Math.min(waiting.length, REMINDER_COUNT_CAP),
+      capped: waiting.length > REMINDER_COUNT_CAP,
+      oldest: oldest.title ?? oldest.transcript,
+    };
   },
 });
