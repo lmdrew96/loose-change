@@ -19,8 +19,8 @@
   // verify signed-in flows on a subdomain before moving the main domain.
   "workers_dev": true,
   // Every route must be declared here, not only in the dashboard: deploys
-  // drop undeclared ones. Add change.adhdesigns.dev at cutover.
-  "routes": [],
+  // drop undeclared ones.
+  "routes": [{ "pattern": "change.adhdesigns.dev", "custom_domain": true }],
   // Public values only. Secrets (CLERK_SECRET_KEY, MCP_SHARED_SECRET) are
   // Worker secrets set in the dashboard. Audio, transcription, the AssemblyAI
   // webhook, crons and push all run in Convex, not here.
