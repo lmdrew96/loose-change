@@ -28,6 +28,8 @@ import { SHARE_PARAMS, buildSharedTranscript } from "@/lib/share";
 import { useToast } from "@/components/Toast";
 import { MicIcon, StopIcon, CheckIcon, KeyboardIcon, XIcon } from "@/components/icons";
 import { AppNav, SettingsLink } from "@/components/AppNav";
+import { MightGoToPicker } from "@/components/SendSheet";
+import type { SendDestination } from "@/lib/labels";
 
 type View = "voice-idle" | "voice-recording" | "saved" | "text";
 
@@ -40,6 +42,19 @@ const RECORDING_TIMESLICE_MS = 5000;
 // draft — frequent enough that little typing is at risk, infrequent enough
 // to not hammer IndexedDB on every keystroke.
 const DRAFT_SAVE_DEBOUNCE_MS = 800;
+
+// Whether "Add details" is open, remembered per device: some people always
+// want the fields, most never do.
+const DETAILS_OPEN_KEY = "loose-change:details-open";
+
+function readDetailsOpen(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return localStorage.getItem(DETAILS_OPEN_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
 
 function formatElapsed(ms: number): string {
   const total = Math.floor(ms / 1000);
@@ -75,6 +90,10 @@ export function RecordScreen() {
   const [micError, setMicError] = useState<string | null>(null);
   const [textValue, setTextValue] = useState("");
   const [textSaved, setTextSaved] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(readDetailsOpen);
+  const [detailTitle, setDetailTitle] = useState("");
+  const [detailNote, setDetailNote] = useState("");
+  const [mightGoTo, setMightGoTo] = useState<SendDestination | null>(null);
   const [syncCounts, setSyncCounts] = useState({ waiting: 0, stuck: 0 });
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const pendingAppendsRef = useRef<Promise<void>[]>([]);
@@ -249,6 +268,18 @@ export function RecordScreen() {
     mediaRecorderRef.current?.stop();
   }
 
+  function toggleDetails() {
+    const next = !detailsOpen;
+    setDetailsOpen(next);
+    try {
+      localStorage.setItem(DETAILS_OPEN_KEY, next ? "1" : "0");
+    } catch {
+      // Non-fatal: it just won't be remembered.
+    }
+  }
+
+  // The text is the only thing Save needs. Details ride along when filled in
+  // and are cleared with the text, ready for the next thought.
   async function saveText() {
     const transcript = textValue.trim();
     if (!transcript) return;
@@ -257,10 +288,16 @@ export function RecordScreen() {
       captureMode: "text",
       transcript,
       capturedAt: Date.now(),
+      title: detailTitle.trim() || undefined,
+      note: detailNote.trim() || undefined,
+      mightGoTo: mightGoTo ?? undefined,
     });
     void syncPendingCaptures();
     await clearDraftText();
     setTextValue("");
+    setDetailTitle("");
+    setDetailNote("");
+    setMightGoTo(null);
     setTextSaved(true);
     setTimeout(() => setTextSaved(false), 1200);
     textareaRef.current?.focus();
@@ -293,6 +330,42 @@ export function RecordScreen() {
           placeholder="What's on your mind..."
           className="mt-4 flex-1 resize-none bg-transparent text-lg outline-none placeholder:text-beaver"
         />
+        <div className="mt-2">
+          <button
+            type="button"
+            onClick={toggleDetails}
+            aria-expanded={detailsOpen}
+            aria-controls="capture-details"
+            className="min-h-11 text-sm text-beaver hover:text-gold"
+          >
+            {detailsOpen ? "Hide details" : "Add details (optional)"}
+          </button>
+          {detailsOpen && (
+            <div id="capture-details" className="mt-2 space-y-3">
+              <div>
+                <span className="mb-1 block text-sm text-beaver">Might go to</span>
+                <MightGoToPicker value={mightGoTo} onChange={setMightGoTo} />
+              </div>
+              <label className="block">
+                <span className="mb-1 block text-sm text-beaver">Title</span>
+                <input
+                  value={detailTitle}
+                  onChange={(e) => setDetailTitle(e.target.value)}
+                  className="min-h-11 w-full rounded-lg border border-olive bg-transparent px-3 text-base text-neutral-100 outline-none focus:border-gold"
+                />
+              </label>
+              <label className="block">
+                <span className="mb-1 block text-sm text-beaver">Note / context</span>
+                <textarea
+                  value={detailNote}
+                  onChange={(e) => setDetailNote(e.target.value)}
+                  rows={2}
+                  className="w-full resize-y rounded-lg border border-olive bg-transparent px-3 py-2 text-base text-neutral-100 outline-none focus:border-gold"
+                />
+              </label>
+            </div>
+          )}
+        </div>
         <button
           onClick={saveText}
           disabled={!textValue.trim()}

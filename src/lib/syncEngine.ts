@@ -67,6 +67,9 @@ async function syncOne(capture: PendingCapture): Promise<void> {
       capturedAt: capture.capturedAt,
       captureMode: "text",
       localId: capture.localId,
+      title: capture.title,
+      note: capture.note,
+      mightGoTo: capture.mightGoTo,
     });
     return;
   }

@@ -8,7 +8,7 @@ import type { Doc } from "../../convex/_generated/dataModel";
 import { useToast } from "@/components/Toast";
 import { SEND_DESTINATIONS, KINDLING_KIND_OPTIONS, type SendDestination, type KindlingKind } from "@/lib/labels";
 
-type SendableEntry = Pick<Doc<"entries">, "_id" | "transcript">;
+type SendableEntry = Pick<Doc<"entries">, "_id" | "transcript" | "title" | "note" | "mightGoTo">;
 
 const fieldClass =
   "w-full rounded-lg border border-olive bg-transparent px-3 text-base text-neutral-100 outline-none placeholder:text-beaver focus:border-gold";
@@ -23,21 +23,20 @@ const endOfLocalDay = (date: string): string => new Date(`${date}T23:59:00`).toI
  */
 export function SendSheet({
   entry,
-  initialDestination = null,
   onClose,
 }: {
   entry: SendableEntry;
-  initialDestination?: SendDestination | null;
   onClose: () => void;
 }) {
   const sendEntry = useAction(api.send.sendEntry);
   const showToast = useToast();
   const titleId = useId();
 
-  const [destination, setDestination] = useState<SendDestination | null>(initialDestination);
+  // The capture's "Might go to" hint pre-selects; it never sends on its own.
+  const [destination, setDestination] = useState<SendDestination | null>(entry.mightGoTo ?? null);
   const [text, setText] = useState(entry.transcript ?? "");
-  const [title, setTitle] = useState("");
-  const [note, setNote] = useState("");
+  const [title, setTitle] = useState(entry.title ?? "");
+  const [note, setNote] = useState(entry.note ?? "");
   const [softDate, setSoftDate] = useState("");
   const [kind, setKind] = useState<KindlingKind>("other");
   const [sending, setSending] = useState(false);
@@ -216,6 +215,37 @@ export function SendSheet({
                   : `Send to ${label}`}
         </button>
       </div>
+    </div>
+  );
+}
+
+/**
+ * "Might go to": a hint for later, not a send. Tapping the chosen app again
+ * clears it.
+ */
+export function MightGoToPicker({
+  value,
+  onChange,
+}: {
+  value: SendDestination | null;
+  onChange: (value: SendDestination | null) => void;
+}) {
+  return (
+    <div role="radiogroup" aria-label="Might go to" className="flex flex-wrap gap-2">
+      {SEND_DESTINATIONS.map((d) => (
+        <button
+          key={d.id}
+          type="button"
+          role="radio"
+          aria-checked={value === d.id}
+          onClick={() => onChange(value === d.id ? null : d.id)}
+          className={`min-h-11 rounded-full px-3 text-sm ${
+            value === d.id ? "bg-gold font-medium text-jungle" : "border border-olive text-beaver hover:text-gold"
+          }`}
+        >
+          {d.label}
+        </button>
+      ))}
     </div>
   );
 }

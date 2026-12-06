@@ -16,7 +16,16 @@ type SyncFailureInfo = { attempts?: number; lastError?: string; lastAttemptAt?: 
 type Ownership = { userId?: string };
 
 export type PendingCapture = (
-  | { localId: string; captureMode: "text"; transcript: string; capturedAt: number }
+  | {
+      localId: string;
+      captureMode: "text";
+      transcript: string;
+      capturedAt: number;
+      // Optional details from Catch's "Add details". Absent on most captures.
+      title?: string;
+      note?: string;
+      mightGoTo?: "kindling" | "controlledchaos" | "kenning";
+    }
   | { localId: string; captureMode: "voice"; audioBlob: Blob; capturedAt: number }
 ) &
   SyncFailureInfo &

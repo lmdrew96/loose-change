@@ -138,6 +138,8 @@ const UI_ONLY: Record<string, string> = {
     "a file handed to the person's device; MCP clients already page through the same entries with lc_list_inbox and lc_list_archive",
   "send connections (Settings)":
     "stores another app's write-token URL server-side; an MCP client already holds its own connection to each app",
+  "capture details (title, note, might go to)":
+    "new in v0.20.0 and only hints for the person's own sorting; MCP write support is tracked as its own ChaosPatch follow-up",
   "stuck capture inspect/discard": "the capture lives only in this device's IndexedDB and never reached the server",
 };
 

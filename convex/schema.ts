@@ -56,6 +56,12 @@ export default defineSchema({
     // goes back to Sort.
     promotedRef: v.optional(v.string()),
     promotedUrl: v.optional(v.string()),
+    // Optional details added while catching (or later in Sort). All absent on
+    // captures that didn't add them. mightGoTo is only a hint: it labels the
+    // card and pre-selects Send's destination, and never sends anything.
+    title: v.optional(v.string()),
+    note: v.optional(v.string()),
+    mightGoTo: v.optional(v.union(v.literal("kindling"), v.literal("controlledchaos"), v.literal("kenning"))),
     discardedAt: v.union(v.number(), v.null()),
     // What status to restore on undoDiscard — discard is now reachable from
     // kept (not just untriaged via Triage), so a hardcoded "back to

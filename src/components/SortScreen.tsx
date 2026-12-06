@@ -99,6 +99,7 @@ function SortCard({ entry }: { entry: EntryWithAudio }) {
         entry={entry}
         editing={editing}
         onEditingChange={setEditing}
+        editDetails
         actions={
           <>
             <button
@@ -118,8 +119,8 @@ function SortCard({ entry }: { entry: EntryWithAudio }) {
             <button
               onClick={() => setEditing(true)}
               disabled={editing || entry.transcript === null || entry.transcriptionStatus === "pending"}
-              aria-label="More: edit text"
-              title="Edit text"
+              aria-label="More: edit text and details"
+              title="Edit"
               className="inline-flex h-11 w-11 items-center justify-center rounded-full text-lg text-beaver hover:text-gold disabled:opacity-30"
             >
               ⋯

@@ -5,8 +5,11 @@ import { useMutation } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import type { Doc } from "../../convex/_generated/dataModel";
 import { useRunAction, useToast } from "@/components/Toast";
+import { MightGoToPicker } from "@/components/SendSheet";
+import type { SendDestination } from "@/lib/labels";
 
-type EditableEntry = Pick<Doc<"entries">, "_id" | "transcript" | "transcriptionStatus" | "originalTranscript">;
+type EditableEntry = Pick<Doc<"entries">, "_id" | "transcript" | "transcriptionStatus" | "originalTranscript"> &
+  Partial<Pick<Doc<"entries">, "title" | "note" | "mightGoTo">>;
 
 // Matches the server's rule: there's nothing to correct until text exists.
 export const canEditTranscript = (entry: EditableEntry): boolean =>
@@ -18,9 +21,22 @@ export const isEdited = (entry: EditableEntry): boolean => entry.originalTranscr
  * Inline correction for a misheard word or a typo. Search, the reminder and
  * Send all use this text, so a mistake used to be permanent everywhere.
  */
-export function TranscriptEditor({ entry, onDone }: { entry: EditableEntry; onDone: () => void }) {
+export function TranscriptEditor({
+  entry,
+  onDone,
+  withDetails = false,
+}: {
+  entry: EditableEntry;
+  onDone: () => void;
+  // Also edit the optional title, note and "Might go to" (Sort's edit).
+  withDetails?: boolean;
+}) {
   const updateTranscript = useMutation(api.entries.updateTranscript);
+  const updateDetails = useMutation(api.entries.updateDetails);
   const [value, setValue] = useState(entry.transcript ?? "");
+  const [title, setTitle] = useState(entry.title ?? "");
+  const [note, setNote] = useState(entry.note ?? "");
+  const [mightGoTo, setMightGoTo] = useState<SendDestination | null>(entry.mightGoTo ?? null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -32,7 +48,18 @@ export function TranscriptEditor({ entry, onDone }: { entry: EditableEntry; onDo
     setSaving(true);
     setError(null);
     try {
-      await updateTranscript({ entryId: entry._id, transcript: value });
+      // Only what changed is written, so saving untouched text never marks
+      // the transcript as edited.
+      if (value.trim() !== entry.transcript) {
+        await updateTranscript({ entryId: entry._id, transcript: value });
+      }
+      const detailsChanged =
+        title.trim() !== (entry.title ?? "") ||
+        note.trim() !== (entry.note ?? "") ||
+        mightGoTo !== (entry.mightGoTo ?? null);
+      if (withDetails && detailsChanged) {
+        await updateDetails({ entryId: entry._id, title, note, mightGoTo });
+      }
       onDone();
     } catch (err) {
       console.error("Couldn't save transcript:", err);
@@ -62,6 +89,31 @@ export function TranscriptEditor({ entry, onDone }: { entry: EditableEntry; onDo
         rows={5}
         className="w-full resize-y rounded-lg border border-olive bg-transparent p-3 text-base text-neutral-100 outline-none focus:border-gold"
       />
+      {withDetails && (
+        <div className="mt-3 space-y-3">
+          <label className="block">
+            <span className="mb-1 block text-sm text-beaver">Title (optional)</span>
+            <input
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              className="min-h-11 w-full rounded-lg border border-olive bg-transparent px-3 text-base text-neutral-100 outline-none focus:border-gold"
+            />
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-sm text-beaver">Note (optional)</span>
+            <textarea
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              rows={2}
+              className="w-full resize-y rounded-lg border border-olive bg-transparent px-3 py-2 text-base text-neutral-100 outline-none focus:border-gold"
+            />
+          </label>
+          <div>
+            <span className="mb-1 block text-sm text-beaver">Might go to</span>
+            <MightGoToPicker value={mightGoTo} onChange={setMightGoTo} />
+          </div>
+        </div>
+      )}
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <button
           onClick={() => void save()}

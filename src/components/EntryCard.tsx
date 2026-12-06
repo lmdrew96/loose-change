@@ -79,6 +79,7 @@ export function EntryCard({
   initiallyExpanded = false,
   editing: editingProp,
   onEditingChange,
+  editDetails = false,
 }: {
   entry: EntryWithAudio;
   actions?: ReactNode;
@@ -88,6 +89,8 @@ export function EntryCard({
   // editor without the card having to be expanded first.
   editing?: boolean;
   onEditingChange?: (editing: boolean) => void;
+  // Sort's edit also covers title, note and "Might go to".
+  editDetails?: boolean;
 }) {
   const [expanded, setExpanded] = useState(initiallyExpanded);
   const [editingState, setEditingState] = useState(false);
@@ -110,7 +113,7 @@ export function EntryCard({
         </div>
         {editing ? (
           <div className="min-w-0 flex-1">
-            <TranscriptEditor entry={entry} onDone={() => setEditing(false)} />
+            <TranscriptEditor entry={entry} withDetails={editDetails} onDone={() => setEditing(false)} />
           </div>
         ) : (
           <button
@@ -118,9 +121,15 @@ export function EntryCard({
             aria-expanded={expanded}
             className="min-w-0 flex-1 text-left"
           >
+            {entry.title && <p className="mb-0.5 text-base font-semibold">{entry.title}</p>}
             <p className={`text-base ${expanded ? "whitespace-pre-wrap" : "line-clamp-2"}`}>{text}</p>
+            {expanded && entry.note && (
+              <p className="mt-2 whitespace-pre-wrap text-sm text-beaver">Note: {entry.note}</p>
+            )}
             <p className="mt-1 text-xs text-beaver">
               {formatTimestamp(entry.createdAt)}
+              {/* Only a hint, and only while it's still waiting in Sort. */}
+              {entry.status === "untriaged" && entry.mightGoTo && ` · Might go to ${destinationLabel(entry.mightGoTo)}`}
               {showStatus && entry.status !== "promoted" && ` · ${STATUS_LABELS[entry.status]}`}
               {/* "Where did I send that?" is exactly the gap this app covers, so
                   a sent entry always names its destination, not just in Search. */}

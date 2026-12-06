@@ -22,6 +22,12 @@ const promotedToValidator = v.union(
       v.literal("kenning"),
     );
 
+const mightGoToValidator = v.union(v.literal("kindling"), v.literal("controlledchaos"), v.literal("kenning"));
+type MightGoTo = "kindling" | "controlledchaos" | "kenning";
+
+// Blank optional text is stored as absent, so "has a title" is one check.
+const optionalText = (value: string | undefined): string | undefined => value?.trim() || undefined;
+
 type PromotedTo =
   | "kindling"
   | "controlledchaos"
@@ -59,7 +65,15 @@ async function findByLocalId(
 async function createTextEntryHandler(
   ctx: MutationCtx,
   userId: string,
-  args: { transcript: string; capturedAt: number; captureMode: "text" | "chat"; localId?: string },
+  args: {
+    transcript: string;
+    capturedAt: number;
+    captureMode: "text" | "chat";
+    localId?: string;
+    title?: string;
+    note?: string;
+    mightGoTo?: MightGoTo;
+  },
 ) {
   const existing = await findByLocalId(ctx, userId, args.localId);
   if (existing) return existing._id;
@@ -75,6 +89,9 @@ async function createTextEntryHandler(
     discardedAt: null,
     audioDeletedAt: null,
     localId: args.localId,
+    title: optionalText(args.title),
+    note: optionalText(args.note),
+    mightGoTo: args.mightGoTo,
     createdAt: args.capturedAt,
   });
 }
@@ -285,10 +302,32 @@ export const createTextEntry = mutation({
     capturedAt: v.number(),
     captureMode: v.union(v.literal("text"), v.literal("chat")),
     localId: v.optional(v.string()),
+    title: v.optional(v.string()),
+    note: v.optional(v.string()),
+    mightGoTo: v.optional(mightGoToValidator),
   },
   handler: async (ctx, args) => {
     const userId = await requireUserId(ctx);
     return await createTextEntryHandler(ctx, userId, args);
+  },
+});
+
+/** Sets all three optional details at once; blank text and null clear them. */
+export const updateDetails = mutation({
+  args: {
+    entryId: v.id("entries"),
+    title: v.string(),
+    note: v.string(),
+    mightGoTo: v.union(mightGoToValidator, v.null()),
+  },
+  handler: async (ctx, { entryId, title, note, mightGoTo }) => {
+    const userId = await requireUserId(ctx);
+    await requireOwnedEntry(ctx, userId, entryId);
+    await ctx.db.patch(entryId, {
+      title: optionalText(title),
+      note: optionalText(note),
+      mightGoTo: mightGoTo ?? undefined,
+    });
   },
 });
 
