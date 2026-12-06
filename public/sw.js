@@ -11,13 +11,34 @@ const SHELL_URL = "/";
 // depends on who's signed in, so it's cached at runtime instead — see below.
 const PRECACHE_URLS = [OFFLINE_URL, "/manifest.webmanifest"];
 
+// On localhost this worker stands down: it caches nothing, intercepts nothing,
+// and unregisters itself. localhost:3000 is shared by every app in dev, and
+// Turbopack's dev chunk names don't change on edit, so a cache-first
+// /_next/static here served other apps (Kindling) stale CSS and JS. A copy
+// installed before this fix is replaced by this one the next time Loose
+// Change runs on that port, and then removes itself.
+const IS_LOCALHOST = ["localhost", "127.0.0.1", "[::1]"].includes(self.location.hostname);
+
 self.addEventListener("install", (event) => {
+  if (IS_LOCALHOST) {
+    self.skipWaiting();
+    return;
+  }
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS)).then(() => self.skipWaiting()),
   );
 });
 
 self.addEventListener("activate", (event) => {
+  if (IS_LOCALHOST) {
+    event.waitUntil(
+      caches
+        .keys()
+        .then((keys) => Promise.all(keys.filter((key) => key.startsWith("loose-change-")).map((key) => caches.delete(key))))
+        .then(() => self.registration.unregister()),
+    );
+    return;
+  }
   event.waitUntil(
     caches
       .keys()
@@ -78,6 +99,7 @@ async function handleOtherNavigation(request) {
 }
 
 self.addEventListener("fetch", (event) => {
+  if (IS_LOCALHOST) return;
   const { request } = event;
   if (request.method !== "GET") return;
 
