@@ -10,7 +10,6 @@ import { SEND_DESTINATIONS, type SendDestination } from "@/lib/labels";
 // links those apps give Claude, so nothing new has to be set up on their side.
 const WHERE_TO_FIND: Record<SendDestination, string> = {
   kindling: "Kindling's MCP link: https://kindling.adhdesigns.dev/<token>/mcp",
-  controlledchaos: "A ControlledChaos connector link from `pnpm mint-url` (https://cc-mcp.adhdesigns.dev/<token>)",
   kenning: "Kenning's MCP link: https://ken.adhdesigns.dev/<token>/mcp",
 };
 

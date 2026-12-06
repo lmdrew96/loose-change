@@ -4,16 +4,16 @@
 // Every app is reached through its own MCP endpoint — the token-in-URL
 // connector it already gives Claude — with a single JSON-RPC tools/call. Each
 // argument mapped here is one that app's tool actually accepts:
-//   Kindling        kindle            title*, kind*, content*, from_loose_change
-//   ControlledChaos cc_create_task    title*, description (≤2000), target_date
-//   Kenning         kenning_add       fact*, title
+//   Kindling  kindle       title*, kind*, content*, from_loose_change
+//   Kenning   kenning_add  fact*, title
+// ControlledChaos was a destination until v0.20.3; captures here rarely turn
+// into tasks or events, so it was dropped rather than kept half-used.
 
-export const SEND_APPS = ["kindling", "controlledchaos", "kenning"] as const;
+export const SEND_APPS = ["kindling", "kenning"] as const;
 export type SendApp = (typeof SEND_APPS)[number];
 
 export const SEND_APP_LABELS: Record<SendApp, string> = {
   kindling: "Kindling",
-  controlledchaos: "ControlledChaos",
   kenning: "Kenning",
 };
 
@@ -27,13 +27,10 @@ export type SendInput = {
   text: string;
   title?: string;
   note?: string;
-  // ISO 8601 UTC. ControlledChaos only, and required there.
-  targetDate?: string;
   // Kindling only.
   kind?: KindlingKind;
 };
 
-const CC_DESCRIPTION_MAX = 2000;
 const TITLE_MAX = 80;
 
 /** The first line of the text, trimmed to a heading's length. */
@@ -42,8 +39,8 @@ export const deriveTitle = (text: string): string => {
   return firstLine.length > TITLE_MAX ? `${firstLine.slice(0, TITLE_MAX - 1).trimEnd()}…` : firstLine;
 };
 
-// The note rides along with the text rather than in a field of its own: none
-// of the three apps has a "context" field, and inventing a home for it (say
+// The note rides along with the text rather than in a field of its own:
+// neither app has a "context" field, and inventing a home for it (say
 // Kenning's "why", which is meant to be in Nae's voice about why it grabbed
 // her) would put words where they don't belong.
 const withNote = (text: string, note?: string): string =>
@@ -70,20 +67,6 @@ export function buildToolCall(input: SendInput): { ok: true; call: ToolCall } | 
           },
         },
       };
-    case "controlledchaos": {
-      if (!input.targetDate) return { ok: false, error: "Pick a soft date for ControlledChaos first." };
-      const description = withNote(text, input.note);
-      if (description.length > CC_DESCRIPTION_MAX) {
-        return {
-          ok: false,
-          error: `ControlledChaos takes up to ${CC_DESCRIPTION_MAX} characters of text and note together. This is ${description.length}.`,
-        };
-      }
-      return {
-        ok: true,
-        call: { tool: "cc_create_task", args: { title, description, target_date: input.targetDate } },
-      };
-    }
     case "kenning":
       return {
         ok: true,
@@ -99,7 +82,6 @@ export function buildToolCall(input: SendInput): { ok: true; call: ToolCall } | 
 
 const APP_HOMES: Record<SendApp, string> = {
   kindling: "https://kindling.adhdesigns.dev",
-  controlledchaos: "https://controlledchaos.adhdesigns.dev",
   kenning: "",
 };
 
@@ -107,18 +89,13 @@ const APP_HOMES: Record<SendApp, string> = {
  * Reads the created item's id (and a link, where the app gives one) out of
  * the tool's reply text. The replies are prose meant for Claude, so this
  * matches the exact shapes each app prints:
- *   Kindling         "Kindled: [<id>] …" or "Already kindled — [<id>] …"
- *   ControlledChaos  "ID: `<uuid>`"
- *   Kenning          "**#<id>** … · https://…/entry/<id>"
+ *   Kindling  "Kindled: [<id>] …" or "Already kindled — [<id>] …"
+ *   Kenning   "**#<id>** … · https://…/entry/<id>"
  */
 export function parseCreated(app: SendApp, reply: string, connectionUrl: string): { ref: string | null; url: string | null } {
   if (app === "kindling") {
     const id = reply.match(/\[([^\]\s]+)\]/)?.[1] ?? null;
     return { ref: id, url: APP_HOMES.kindling };
-  }
-  if (app === "controlledchaos") {
-    const id = reply.match(/ID: `([^`]+)`/)?.[1] ?? null;
-    return { ref: id, url: `${APP_HOMES.controlledchaos}/tasks` };
   }
   const id = reply.match(/\*\*#(\d+)\*\*/)?.[1] ?? null;
   const link = reply.match(/https?:\/\/\S+\/entry\/\d+/)?.[0] ?? null;
@@ -147,15 +124,8 @@ export function validateConnectionUrl(app: SendApp, raw: string): { ok: true; ur
   }
   if (url.protocol !== "https:") return { ok: false, error: "The connector URL has to start with https://." };
   const host = url.hostname;
-  const hostOk =
-    app === "kindling"
-      ? host === "kindling.adhdesigns.dev"
-      : app === "controlledchaos"
-        ? host === "cc-mcp.adhdesigns.dev"
-        : host === "ken.adhdesigns.dev";
-  if (!hostOk) {
-    const expected =
-      app === "kindling" ? "kindling.adhdesigns.dev" : app === "controlledchaos" ? "cc-mcp.adhdesigns.dev" : "ken.adhdesigns.dev";
+  const expected = app === "kindling" ? "kindling.adhdesigns.dev" : "ken.adhdesigns.dev";
+  if (host !== expected) {
     return { ok: false, error: `That doesn't look like a ${SEND_APP_LABELS[app]} connector. It should be on ${expected}.` };
   }
   if (url.pathname === "/" || url.pathname === "") {

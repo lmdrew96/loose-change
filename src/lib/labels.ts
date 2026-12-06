@@ -28,12 +28,15 @@ const DESTINATION_LABELS: Record<Destination, string> = {
 };
 
 // The apps the in-app Send writes to for real (convex/sendTargets.ts).
-export type SendDestination = "kindling" | "controlledchaos" | "kenning";
+export type SendDestination = "kindling" | "kenning";
 export const SEND_DESTINATIONS: readonly { id: SendDestination; label: string }[] = [
   { id: "kindling", label: "Kindling" },
-  { id: "controlledchaos", label: "ControlledChaos" },
   { id: "kenning", label: "Kenning" },
 ];
+
+/** A stored "Might go to" that Send still offers, or null (older rows may say ControlledChaos). */
+export const asSendDestination = (value: string | undefined | null): SendDestination | null =>
+  SEND_DESTINATIONS.find((d) => d.id === value)?.id ?? null;
 
 // Kindling's own names for its kinds ("app-feature" is "Development" there).
 export type KindlingKind = "story" | "app-feature" | "research" | "reading" | "essay" | "other";

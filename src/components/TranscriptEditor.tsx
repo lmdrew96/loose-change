@@ -6,7 +6,7 @@ import { api } from "../../convex/_generated/api";
 import type { Doc } from "../../convex/_generated/dataModel";
 import { useRunAction, useToast } from "@/components/Toast";
 import { MightGoToPicker } from "@/components/SendSheet";
-import type { SendDestination } from "@/lib/labels";
+import { asSendDestination, type SendDestination } from "@/lib/labels";
 
 type EditableEntry = Pick<Doc<"entries">, "_id" | "transcript" | "transcriptionStatus" | "originalTranscript"> &
   Partial<Pick<Doc<"entries">, "title" | "note" | "mightGoTo">>;
@@ -36,7 +36,7 @@ export function TranscriptEditor({
   const [value, setValue] = useState(entry.transcript ?? "");
   const [title, setTitle] = useState(entry.title ?? "");
   const [note, setNote] = useState(entry.note ?? "");
-  const [mightGoTo, setMightGoTo] = useState<SendDestination | null>(entry.mightGoTo ?? null);
+  const [mightGoTo, setMightGoTo] = useState<SendDestination | null>(asSendDestination(entry.mightGoTo));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

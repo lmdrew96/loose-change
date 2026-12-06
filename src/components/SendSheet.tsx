@@ -6,15 +6,18 @@ import { useAction } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import type { Doc } from "../../convex/_generated/dataModel";
 import { useToast } from "@/components/Toast";
-import { SEND_DESTINATIONS, KINDLING_KIND_OPTIONS, type SendDestination, type KindlingKind } from "@/lib/labels";
+import {
+  SEND_DESTINATIONS,
+  KINDLING_KIND_OPTIONS,
+  asSendDestination,
+  type SendDestination,
+  type KindlingKind,
+} from "@/lib/labels";
 
 type SendableEntry = Pick<Doc<"entries">, "_id" | "transcript" | "title" | "note" | "mightGoTo">;
 
 const fieldClass =
   "w-full rounded-lg border border-olive bg-transparent px-3 text-base text-neutral-100 outline-none placeholder:text-beaver focus:border-gold";
-
-/** "2026-12-10" → the end of that day in this device's timezone, as UTC. */
-const endOfLocalDay = (date: string): string => new Date(`${date}T23:59:00`).toISOString();
 
 /**
  * Sending is the thought-out half of the app: pick where it goes, tidy the
@@ -33,11 +36,10 @@ export function SendSheet({
   const titleId = useId();
 
   // The capture's "Might go to" hint pre-selects; it never sends on its own.
-  const [destination, setDestination] = useState<SendDestination | null>(entry.mightGoTo ?? null);
+  const [destination, setDestination] = useState<SendDestination | null>(asSendDestination(entry.mightGoTo));
   const [text, setText] = useState(entry.transcript ?? "");
   const [title, setTitle] = useState(entry.title ?? "");
   const [note, setNote] = useState(entry.note ?? "");
-  const [softDate, setSoftDate] = useState("");
   const [kind, setKind] = useState<KindlingKind>("other");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<{ message: string; needsConnection: boolean } | null>(null);
@@ -51,8 +53,7 @@ export function SendSheet({
   }, [onClose, sending]);
 
   const label = SEND_DESTINATIONS.find((d) => d.id === destination)?.label ?? "";
-  const missingDate = destination === "controlledchaos" && softDate === "";
-  const canSend = destination !== null && text.trim() !== "" && !missingDate && !sending;
+  const canSend = destination !== null && text.trim() !== "" && !sending;
 
   async function send() {
     if (!destination || !canSend) return;
@@ -65,7 +66,6 @@ export function SendSheet({
         text,
         title: title.trim() || undefined,
         note: note.trim() || undefined,
-        targetDate: destination === "controlledchaos" ? endOfLocalDay(softDate) : undefined,
         kind: destination === "kindling" ? kind : undefined,
       });
       if (!result.ok) {
@@ -113,7 +113,7 @@ export function SendSheet({
           </button>
         </div>
 
-        <div className="mb-4 grid grid-cols-3 gap-2" role="radiogroup" aria-label="Where it goes">
+        <div className="mb-4 grid grid-cols-2 gap-2" role="radiogroup" aria-label="Where it goes">
           {SEND_DESTINATIONS.map((d) => (
             <button
               key={d.id}
@@ -174,20 +174,6 @@ export function SendSheet({
             </select>
           </label>
         )}
-
-        {destination === "controlledchaos" && (
-          <label className="mb-3 block">
-            <span className="mb-1 block text-sm text-beaver">Soft date: when you&rsquo;d like it done (not a deadline)</span>
-            <input
-              type="date"
-              value={softDate}
-              onChange={(e) => setSoftDate(e.target.value)}
-              required
-              className={`${fieldClass} min-h-11`}
-            />
-          </label>
-        )}
-
         {error && (
           <div role="alert" className="mb-3 rounded-lg border border-olive p-3 text-sm">
             <p>{error.message}</p>
@@ -208,11 +194,9 @@ export function SendSheet({
             ? `Sending to ${label}…`
             : destination === null
               ? "Pick where it goes"
-              : missingDate
-                ? "Pick a soft date first"
-                : error
-                  ? "Retry"
-                  : `Send to ${label}`}
+              : error
+                ? "Retry"
+                : `Send to ${label}`}
         </button>
       </div>
     </div>

@@ -13,7 +13,7 @@ import {
   type SendApp,
 } from "./sendTargets";
 
-const sendAppValidator = v.union(v.literal("kindling"), v.literal("controlledchaos"), v.literal("kenning"));
+const sendAppValidator = v.union(v.literal("kindling"), v.literal("kenning"));
 const kindValidator = v.union(...KINDLING_KINDS.map((k) => v.literal(k)));
 
 // Long enough for a cold Worker plus a database write; short enough that the
@@ -32,7 +32,7 @@ export const connectionStatus = query({
       .withIndex("by_user_app", (q) => q.eq("userId", userId))
       .collect();
     const connected = new Set(rows.map((r) => r.app));
-    return { kindling: connected.has("kindling"), controlledchaos: connected.has("controlledchaos"), kenning: connected.has("kenning") };
+    return { kindling: connected.has("kindling"), kenning: connected.has("kenning") };
   },
 });
 
@@ -118,7 +118,6 @@ export const sendEntry = action({
     text: v.string(),
     title: v.optional(v.string()),
     note: v.optional(v.string()),
-    targetDate: v.optional(v.string()),
     kind: v.optional(kindValidator),
   },
   handler: async (ctx, args): Promise<SendResult> => {
@@ -175,7 +174,7 @@ async function callTool(
       method: "POST",
       headers: {
         "content-type": "application/json",
-        // Streamable-HTTP servers (ControlledChaos) refuse a client that
+        // Streamable-HTTP servers (the MCP SDK's transport) refuse a client that
         // doesn't accept both.
         accept: "application/json, text/event-stream",
       },

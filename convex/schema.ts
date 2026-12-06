@@ -59,6 +59,7 @@ export default defineSchema({
     // Optional details added while catching (or later in Sort). All absent on
     // captures that didn't add them. mightGoTo is only a hint: it labels the
     // card and pre-selects Send's destination, and never sends anything.
+    // "controlledchaos" is no longer offered but stays valid for older rows.
     title: v.optional(v.string()),
     note: v.optional(v.string()),
     mightGoTo: v.optional(v.union(v.literal("kindling"), v.literal("controlledchaos"), v.literal("kenning"))),
@@ -97,7 +98,8 @@ export default defineSchema({
       filterFields: ["userId", "status"],
     }),
 
-  // Where Send writes to, per person: each app's own connector URL (the
+  // Where Send writes to, per person. "controlledchaos" stays in the union
+  // only so the schema matches any older rows; Send no longer offers it. each app's own connector URL (the
   // token-in-URL MCP endpoint they already give Claude). Secret — it grants
   // write access to that app — so it is never sent back to the browser.
   connections: defineTable({
