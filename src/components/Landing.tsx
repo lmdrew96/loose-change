@@ -1,25 +1,20 @@
 import Link from "next/link";
-import { MicIcon, InboxIcon, LayersIcon, ArchiveIcon } from "@/components/icons";
+import { MicIcon, LayersIcon, ArchiveIcon } from "@/components/icons";
 
 const STEPS = [
   {
     Icon: MicIcon,
-    title: "Capture",
+    title: "Catch",
     body: "Tap, talk, tap. Or type, if talking isn't an option. AssemblyAI transcribes voice memos, and capture works with no signal. It syncs once you're back.",
   },
   {
-    Icon: InboxIcon,
-    title: "Inbox",
-    body: "Everything lands here and waits. Untriaged thoughts never expire, and there's no “you're behind” counter glaring at you.",
-  },
-  {
     Icon: LayersIcon,
-    title: "Triage",
-    body: "When you've got the brain for it, go through the pile one card at a time. Untimed. No streaks.",
+    title: "Sort",
+    body: "Everything lands here and waits. Unsorted thoughts never expire, and there's no “you're behind” counter glaring at you. When you've got the brain for it, keep, send or delete from the list, or go one card at a time. Untimed. No streaks.",
   },
   {
     Icon: ArchiveIcon,
-    title: "Keep or discard",
+    title: "Kept",
     body: "Keep what matters and it's searchable forever, with optional reminders that resurface kept ideas. Discard comes with a 30-day undo.",
   },
 ] as const;

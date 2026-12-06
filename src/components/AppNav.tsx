@@ -2,45 +2,54 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { MicIcon, InboxIcon, LayersIcon, ArchiveIcon, SearchIcon, SettingsIcon } from "@/components/icons";
+import { useConvexAuth, useQuery } from "convex/react";
+import { api } from "../../convex/_generated/api";
+import { MicIcon, LayersIcon, ArchiveIcon, SettingsIcon } from "@/components/icons";
+import { formatCount } from "@/lib/format";
 
-// Record leads because it's where the app starts. It's in the bar even though
-// Record itself doesn't show one: with the per-screen back arrows gone, this is
-// the only way back to capture.
-const NAV = [
-  { href: "/", label: "Record", Icon: MicIcon },
-  { href: "/inbox", label: "Inbox", Icon: InboxIcon },
-  { href: "/triage", label: "Triage", Icon: LayersIcon },
-  { href: "/kept", label: "Archive", Icon: ArchiveIcon },
-  { href: "/search", label: "Search", Icon: SearchIcon },
-  { href: "/settings", label: "Settings", Icon: SettingsIcon },
+// The app's two jobs plus where things end up: catch a thought, sort the
+// pile, find what you kept. Inbox and Triage used to be separate tabs that
+// showed the same entries two ways, which is what made the app feel lost.
+const TABS = [
+  { href: "/", label: "Catch", Icon: MicIcon },
+  { href: "/sort", label: "Sort", Icon: LayersIcon },
+  { href: "/kept", label: "Kept", Icon: ArchiveIcon },
 ] as const;
 
-// Record keeps its single primary action, and the auth/offline pages aren't
-// part of the app's navigation at all.
-export const hasNavBar = (pathname: string): boolean =>
-  pathname !== "/" && NAV.some((item) => item.href === pathname);
+// Settings isn't a tab, but it still gets the bar so there's a way back.
+const NAV_PATHS = new Set<string>([...TABS.map((t) => t.href), "/settings"]);
+
+export const hasNavBar = (pathname: string): boolean => NAV_PATHS.has(pathname);
 
 /**
- * The same bar, in the same place and order, on every screen but Record.
- * Navigation used to be a row of small icons in the Inbox header only, so
- * Archive → Search took two hops and Triage looked exactly like Settings.
+ * The bar the layout renders. "/" is skipped because the server decides there
+ * whether it's Record or the signed-out landing page, so Record renders its
+ * own bar (which also keeps it there offline, when auth state may never load).
  */
+export function LayoutAppNav() {
+  const pathname = usePathname();
+  if (pathname === "/" || !hasNavBar(pathname)) return null;
+  return <AppNav />;
+}
+
+/** The same labeled bar, in the same place and order, on every app screen. */
 export function AppNav() {
   const pathname = usePathname();
-  if (!hasNavBar(pathname)) return null;
+  const { isAuthenticated } = useConvexAuth();
+  const untriagedCount = useQuery(api.entries.getUntriagedCount, isAuthenticated ? {} : "skip");
+  const sortCount = untriagedCount && untriagedCount.count > 0 ? formatCount(untriagedCount) : null;
 
   return (
     <>
-      {/* Reserves the bar's height at the end of the page, so the last card,
-          the pager and Triage's action grid never sit underneath it. */}
+      {/* Reserves the bar's height at the end of the page, so the last card
+          and focus mode's action grid never sit underneath it. */}
       <div aria-hidden className="h-[calc(3.5rem+env(safe-area-inset-bottom))] shrink-0" />
       <nav
         aria-label="Main"
         className="fixed inset-x-0 bottom-0 z-40 border-t border-olive bg-jungle pb-[env(safe-area-inset-bottom)]"
       >
         <ul className="mx-auto flex max-w-lg">
-          {NAV.map(({ href, label, Icon }) => {
+          {TABS.map(({ href, label, Icon }) => {
             const current = pathname === href;
             return (
               <li key={href} className="flex-1">
@@ -56,7 +65,11 @@ export function AppNav() {
                   }`}
                 >
                   <Icon size={20} />
-                  <span className="text-xs leading-none">{label}</span>
+                  {/* A plain number in brackets, not a red badge. */}
+                  <span className="text-xs leading-none">
+                    {label}
+                    {href === "/sort" && sortCount && ` (${sortCount})`}
+                  </span>
                 </Link>
               </li>
             );
@@ -64,5 +77,18 @@ export function AppNav() {
         </ul>
       </nav>
     </>
+  );
+}
+
+/** Settings lives in each screen's header now, with its name next to the icon. */
+export function SettingsLink() {
+  return (
+    <Link
+      href="/settings"
+      className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-sm text-beaver hover:text-gold"
+    >
+      <SettingsIcon size={18} />
+      Settings
+    </Link>
   );
 }

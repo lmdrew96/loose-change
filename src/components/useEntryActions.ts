@@ -2,9 +2,9 @@
 
 import { useMutation } from "convex/react";
 import { api } from "../../convex/_generated/api";
-import type { Id } from "../../convex/_generated/dataModel";
+import type { Doc, Id } from "../../convex/_generated/dataModel";
 import { useRunAction, useToast } from "@/components/Toast";
-import { STATUS_LABELS } from "@/lib/labels";
+import { STATUS_LABELS, destinationLabel, destinationUrl, type Destination } from "@/lib/labels";
 
 type EntryId = Id<"entries">;
 
@@ -20,32 +20,33 @@ export function useEntryActions() {
   const discardEntry = useMutation(api.entries.discardEntry);
   const undoDiscard = useMutation(api.entries.undoDiscard);
   const returnToInboxMutation = useMutation(api.entries.returnToInbox);
+  const markPromoted = useMutation(api.entries.markPromoted);
 
   async function restore(entryId: EntryId): Promise<void> {
     const result = await runAction("Couldn't restore that — try again.", () => undoDiscard({ entryId }));
-    if (result.ok) showToast({ message: `Restored to ${STATUS_LABELS[result.value]}` });
+    if (!result.ok) return;
+    showToast({ message: result.value === "untriaged" ? "Restored to Sort" : `Restored to ${STATUS_LABELS[result.value]}` });
   }
 
   async function discard(entryId: EntryId): Promise<void> {
     const result = await runAction("Couldn't discard that — try again.", () => discardEntry({ entryId }));
     if (!result.ok) return;
     showToast({
-      message: "Discarded — you can also restore it from Archive for 30 days.",
+      message: "Discarded — you can also restore it from Kept › Discarded for 30 days.",
       durationMs: 6000,
       action: { label: "Undo", onClick: () => void restore(entryId) },
     });
   }
 
   async function returnToInbox(entryId: EntryId): Promise<void> {
-    const result = await runAction("Couldn't move that to your Inbox — try again.", () =>
+    const result = await runAction("Couldn't move that back to Sort — try again.", () =>
       returnToInboxMutation({ entryId }),
     );
-    if (result.ok) showToast({ message: `Moved to ${STATUS_LABELS.untriaged}` });
+    if (result.ok) showToast({ message: "Back in Sort" });
   }
 
-  // Shows an Undo that puts the entry back in the Inbox. Used after decisions
-  // made from the Inbox (Triage), where "undo" and "back to Inbox" are the
-  // same thing.
+  // Shows an Undo that puts the entry back in Sort. Used after decisions made
+  // from Sort, where "undo" and "back to Sort" are the same thing.
   function offerUndoToInbox(entryId: EntryId, message: string, link?: { label: string; href: string }): void {
     showToast({
       message,
@@ -62,5 +63,33 @@ export function useEntryActions() {
     else showToast({ message: "Kept" });
   }
 
-  return { keep, discard, restore, returnToInbox, offerUndoToInbox, runAction, showToast };
+  async function sendViaClipboard(entry: Pick<Doc<"entries">, "_id" | "transcript">, destination: Destination) {
+    if (!entry.transcript) return;
+    const entryId = entry._id;
+    const label = destinationLabel(destination);
+
+    // The clipboard IS the handoff to the other app, so a failed copy must not
+    // mark the entry promoted — and must not fail silently either. writeText
+    // rejects on a non-secure context, a denied permission, or an iOS Safari
+    // gesture-window miss, and an unhandled rejection here just looks like a
+    // dead button.
+    try {
+      await navigator.clipboard.writeText(entry.transcript);
+    } catch {
+      showToast({ message: `Couldn't copy to clipboard — ${label} wasn't updated` });
+      return;
+    }
+
+    // The text is already on the clipboard, so say that too — otherwise a
+    // failed mark reads as if the whole send failed.
+    const result = await runAction(`Copied, but couldn't mark it sent to ${label} — try again.`, () =>
+      markPromoted({ entryId, destination }),
+    );
+    if (!result.ok) return;
+    // Saves the manual app switch. Opens in a new tab so Sort stays put.
+    const url = destinationUrl(destination);
+    offerUndoToInbox(entryId, `Copied — paste into ${label}`, url ? { label: `Open ${label}`, href: url } : undefined);
+  }
+
+  return { keep, discard, restore, returnToInbox, offerUndoToInbox, sendViaClipboard, runAction, showToast };
 }

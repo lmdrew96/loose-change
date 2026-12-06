@@ -1,11 +1,10 @@
 "use client";
 
-import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useConvexAuth, useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import { TrashIcon } from "@/components/icons";
-import { EntryCard } from "@/components/EntryCard";
+import { EntryCard, SkeletonCards } from "@/components/EntryCard";
 import { useEntryActions } from "@/components/useEntryActions";
 import { STATUS_LABELS, type EntryStatus } from "@/lib/labels";
 import { replaceQueryParams } from "@/lib/urlState";
@@ -28,48 +27,25 @@ const SEARCH_LIMIT = 20;
 const asStatusFilter = (value: string | null): StatusFilter =>
   FILTERS.find((f) => f.value !== undefined && f.value === value)?.value;
 
-export function SearchScreen() {
+/**
+ * Search results inside Kept. The query lives in Kept's search field and in
+ * the URL (?q=, ?status=), so leaving and coming Back lands on the same
+ * results. Searches everything, Sort included, with the same filter chips
+ * lc_search offers.
+ */
+export function KeptSearch({ query }: { query: string }) {
   const { isAuthenticated } = useConvexAuth();
-  // The submitted query and filter live in the URL (?q=, ?status=), so
-  // leaving Search and coming Back lands on the same results.
   const searchParams = useSearchParams();
-  const submittedQuery = searchParams.get("q") ?? "";
   const status = asStatusFilter(searchParams.get("status"));
-  const [query, setQuery] = useState(submittedQuery);
 
   const results = useQuery(
     api.entries.searchEntries,
-    isAuthenticated && submittedQuery ? { query: submittedQuery, status, limit: SEARCH_LIMIT } : "skip",
+    isAuthenticated ? { query, status, limit: SEARCH_LIMIT } : "skip",
   );
   const { keep, discard, restore, returnToInbox } = useEntryActions();
 
   return (
-    <main className="flex flex-1 flex-col bg-jungle p-6 text-neutral-100">
-      <header className="mb-4">
-        <h1 className="font-heading text-2xl">Search</h1>
-      </header>
-
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          replaceQueryParams({ q: query.trim() });
-        }}
-        role="search"
-        className="mb-3 flex gap-2"
-      >
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search your archive…"
-          aria-label="Search transcripts"
-          className="min-h-11 min-w-0 flex-1 rounded-lg border border-olive bg-transparent px-3 text-base text-neutral-100 outline-none placeholder:text-beaver focus:border-gold"
-        />
-        <button type="submit" className="min-h-11 rounded-lg bg-gold px-4 text-sm font-medium text-jungle">
-          Search
-        </button>
-      </form>
-
+    <>
       <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Filter by status">
         {FILTERS.map((filter) => (
           <button
@@ -86,11 +62,8 @@ export function SearchScreen() {
       </div>
 
       <div className="flex-1 space-y-2">
-        {submittedQuery === "" && (
-          <p className="text-sm text-beaver">Search transcripts across everything you&rsquo;ve captured.</p>
-        )}
-        {submittedQuery !== "" && results === undefined && <p className="text-sm text-beaver">Searching…</p>}
-        {submittedQuery !== "" && results?.length === 0 && <p className="text-sm text-beaver">No matches.</p>}
+        {results === undefined && <SkeletonCards />}
+        {results?.length === 0 && <p className="text-sm text-beaver">No matches.</p>}
         {/* Search stops at the limit, so a full page probably isn't all of it. */}
         {results?.length === SEARCH_LIMIT && (
           <p className="text-sm text-beaver">
@@ -122,7 +95,7 @@ export function SearchScreen() {
                         onClick={() => void returnToInbox(entry._id)}
                         className="inline-flex min-h-11 items-center px-2 text-sm font-medium text-gold underline"
                       >
-                        Move to Inbox
+                        Back to Sort
                       </button>
                     )}
                     {entry.status !== "kept" && (
@@ -147,6 +120,6 @@ export function SearchScreen() {
           />
         ))}
       </div>
-    </main>
+    </>
   );
 }

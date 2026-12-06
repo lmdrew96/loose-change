@@ -56,7 +56,7 @@ export const TOOLS = [
   {
     name: "lc_list_archive",
     description:
-      "Paginated, triaged entries, newest first — the same three views the app's Archive screen " +
+      "Paginated, triaged entries, newest first — the same three views the app's Kept screen " +
       "offers: kept (default), promoted (sent to another app), or discarded (still inside their " +
       "30-day undo window).",
     inputSchema: {
@@ -238,7 +238,7 @@ const asLimit = (v: unknown): number => {
   return Math.min(Math.floor(n), MAX_LIMIT);
 };
 
-// The three triaged views the Archive screen offers. Untriaged is deliberately
+// The three triaged views the Kept screen offers. Untriaged is deliberately
 // absent — that's lc_list_inbox.
 const ARCHIVE_STATUSES = ["kept", "promoted", "discarded"] as const;
 type ArchiveStatus = (typeof ARCHIVE_STATUSES)[number];

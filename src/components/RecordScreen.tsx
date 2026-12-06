@@ -2,8 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useConvexAuth, useQuery } from "convex/react";
-import { api } from "../../convex/_generated/api";
 import {
   addPendingCapture,
   appendRecordingChunk,
@@ -18,7 +16,6 @@ import {
   subscribePendingCaptures,
 } from "@/lib/offlineQueue";
 import { syncPendingCaptures } from "@/lib/syncEngine";
-import { formatCount } from "@/lib/format";
 import {
   START_VIBRATION,
   STOP_VIBRATION,
@@ -29,7 +26,8 @@ import {
 } from "@/lib/recordingFeedback";
 import { SHARE_PARAMS, buildSharedTranscript } from "@/lib/share";
 import { useToast } from "@/components/Toast";
-import { MicIcon, StopIcon, CheckIcon, KeyboardIcon, InboxIcon, XIcon } from "@/components/icons";
+import { MicIcon, StopIcon, CheckIcon, KeyboardIcon, XIcon } from "@/components/icons";
+import { AppNav, SettingsLink } from "@/components/AppNav";
 
 type View = "voice-idle" | "voice-recording" | "saved" | "text";
 
@@ -73,8 +71,6 @@ function RecordingTimer() {
 }
 
 export function RecordScreen() {
-  const { isAuthenticated } = useConvexAuth();
-  const untriagedCount = useQuery(api.entries.getUntriagedCount, isAuthenticated ? {} : "skip");
   const [view, setView] = useState<View>("voice-idle");
   const [micError, setMicError] = useState<string | null>(null);
   const [textValue, setTextValue] = useState("");
@@ -272,6 +268,7 @@ export function RecordScreen() {
 
   if (view === "text") {
     return (
+      <>
       <main className="flex flex-1 flex-col bg-jungle p-6 text-neutral-100">
         <div className="flex justify-end">
           <button
@@ -304,46 +301,44 @@ export function RecordScreen() {
           {textSaved ? "Saved ✓" : "Save"}
         </button>
       </main>
+      <AppNav />
+      </>
     );
   }
 
   return (
-    <main className="relative flex flex-1 flex-col items-center justify-center gap-4 bg-jungle p-6">
-      <div className="absolute left-6 top-6 flex flex-col items-start gap-0.5">
-        <Link
-          href="/inbox"
-          aria-label="Open inbox"
-          className="flex items-center gap-1.5 rounded-full p-3 text-beaver hover:text-gold"
-        >
-          <InboxIcon />
-          {untriagedCount !== undefined && untriagedCount.count > 0 && (
-            <span className="text-sm">{formatCount(untriagedCount)}</span>
+    <>
+    <main className="flex flex-1 flex-col bg-jungle p-4">
+      {/* In normal flow rather than absolutely placed: with Settings named
+          (not an icon), a centred title on top of it collided on a phone.
+          The untriaged count used to sit here as an inbox icon; it's on the
+          Sort tab now, the same on every screen. */}
+      <div className="flex items-start justify-between">
+        <div className="flex flex-col items-start gap-0.5">
+          <SettingsLink />
+          {syncCounts.waiting > 0 && (
+            <span className="pl-2 text-xs text-beaver">{syncCounts.waiting} pending sync</span>
           )}
-        </Link>
-        {syncCounts.waiting > 0 && (
-          <span className="pl-2 text-xs text-beaver">{syncCounts.waiting} pending sync</span>
-        )}
-        {/* Plain text, not an alert — no red badges per the README. The detail
-            and the discard live in Settings, keeping Record to one action. */}
-        {syncCounts.stuck > 0 && (
-          <Link href="/settings#stuck-captures" className="inline-flex min-h-11 items-center pl-2 text-xs text-beaver underline hover:text-gold">
-            {syncCounts.stuck === 1 ? "1 capture couldn't sync" : `${syncCounts.stuck} captures couldn't sync`}
-          </Link>
-        )}
+          {/* Plain text, not an alert — no red badges per the README. The detail
+              and the discard live in Settings, keeping Record to one action. */}
+          {syncCounts.stuck > 0 && (
+            <Link href="/settings#stuck-captures" className="inline-flex min-h-11 items-center pl-2 text-xs text-beaver underline hover:text-gold">
+              {syncCounts.stuck === 1 ? "1 capture couldn't sync" : `${syncCounts.stuck} captures couldn't sync`}
+            </Link>
+          )}
+        </div>
+        <button
+          onClick={() => setView("text")}
+          aria-label="Switch to text capture"
+          className="rounded-full p-3 text-beaver hover:text-gold"
+        >
+          <KeyboardIcon />
+        </button>
       </div>
 
-      <h1 className="font-heading absolute top-6 left-1/2 -translate-x-1/2 text-4xl text-gold">
-        Loose Change
-      </h1>
+      <h1 className="font-heading mt-2 text-center text-4xl text-gold">Loose Change</h1>
 
-      <button
-        onClick={() => setView("text")}
-        aria-label="Switch to text capture"
-        className="absolute right-6 top-6 rounded-full p-3 text-beaver hover:text-gold"
-      >
-        <KeyboardIcon />
-      </button>
-
+      <div className="flex flex-1 flex-col items-center justify-center gap-4">
       <button
         onClick={view === "voice-recording" ? stopRecording : startRecording}
         aria-label={view === "voice-recording" ? "Stop recording" : "Start recording"}
@@ -389,6 +384,9 @@ export function RecordScreen() {
           </button>
         </div>
       )}
+      </div>
     </main>
+    <AppNav />
+    </>
   );
 }

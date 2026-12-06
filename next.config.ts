@@ -25,6 +25,17 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_CLERK_SIGN_UP_URL:
       process.env.NEXT_PUBLIC_CLERK_SIGN_UP_URL ?? PROD_PUBLIC.NEXT_PUBLIC_CLERK_SIGN_UP_URL,
   },
+  // Inbox and Triage became Sort, and Search moved inside Kept. Old
+  // bookmarks, home-screen links and muscle memory still land somewhere.
+  // Temporary (307) so a browser never caches them for good. The query string
+  // carries over, so /search?q=x opens Kept already searching for x.
+  async redirects() {
+    return [
+      { source: "/inbox", destination: "/sort", permanent: false },
+      { source: "/triage", destination: "/sort", permanent: false },
+      { source: "/search", destination: "/kept", permanent: false },
+    ];
+  },
 };
 
 export default nextConfig;

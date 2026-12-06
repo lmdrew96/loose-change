@@ -27,7 +27,7 @@ describe("buildExportMarkdown", () => {
     expect(md).toContain("- **Captured:** Typed");
     expect(md).toContain("- **Status:** Kept");
     expect(md).toContain("- **Captured:** Voice");
-    expect(md).toContain("- **Status:** Inbox");
+    expect(md).toContain("- **Status:** To sort");
     expect(md).toContain("an idea");
     expect(md).not.toContain("untriaged");
   });

@@ -1,18 +1,23 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useConvexAuth, useMutation, usePaginatedQuery, useQuery } from "convex/react";
+import { useConvexAuth, usePaginatedQuery, useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import type { Doc } from "../../convex/_generated/dataModel";
 import { MicIcon, KeyboardIcon, ChatBubbleIcon } from "@/components/icons";
 import { AudioPlayer } from "@/components/AudioPlayer";
 import { TranscriptActions, TranscriptEditor, isEdited } from "@/components/TranscriptEditor";
-import { transcriptPlaceholder } from "@/components/EntryCard";
+import { SkeletonCards, transcriptPlaceholder } from "@/components/EntryCard";
 import { useEntryActions } from "@/components/useEntryActions";
-import { DESTINATIONS, destinationLabel, destinationUrl, type Destination } from "@/lib/labels";
+import { DESTINATIONS, type Destination } from "@/lib/labels";
 import { formatCount } from "@/lib/format";
 
-export function TriageScreen() {
+/**
+ * Sort's focus mode: the old Triage, one card at a time with swipe and the
+ * K/D/S shortcuts. Rendered inside SortScreen, which owns the header and the
+ * switch back to the list.
+ */
+export function SortFocus() {
   const { isAuthenticated } = useConvexAuth();
   const { results, status, loadMore } = usePaginatedQuery(
     api.entries.listInbox,
@@ -54,8 +59,7 @@ export function TriageScreen() {
     status === "LoadingMore" ||
     (cursor >= results.length && status === "CanLoadMore");
 
-  const markPromoted = useMutation(api.entries.markPromoted);
-  const { keep, discard, offerUndoToInbox, runAction, showToast } = useEntryActions();
+  const { keep, discard, sendViaClipboard } = useEntryActions();
   const [showAllDestinations, setShowAllDestinations] = useState(false);
 
   // Deliberately does not mutate: a skipped entry stays untriaged and comes
@@ -80,34 +84,11 @@ export function TriageScreen() {
   }
 
   async function handleSendTo(destination: Destination) {
-    if (!entry?.transcript) return;
-    const entryId = entry._id;
-    const label = destinationLabel(destination);
-
-    // The clipboard IS the handoff to the other app, so a failed copy must not
-    // mark the entry promoted — and must not fail silently either. writeText
-    // rejects on a non-secure context, a denied permission, or an iOS Safari
-    // gesture-window miss, and an unhandled rejection here just looks like a
-    // dead button.
-    try {
-      await navigator.clipboard.writeText(entry.transcript);
-    } catch {
-      showToast({ message: `Couldn't copy to clipboard — ${label} wasn't updated` });
-      return;
-    }
-
-    // The text is already on the clipboard, so say that too — otherwise a
-    // failed mark reads as if the whole send failed.
-    const result = await runAction(`Copied, but couldn't mark it sent to ${label} — try again.`, () =>
-      markPromoted({ entryId, destination }),
-    );
-    if (!result.ok) return;
-    // Saves the manual app switch. Opens in a new tab so Triage stays put.
-    const url = destinationUrl(destination);
-    offerUndoToInbox(entryId, `Copied — paste into ${label}`, url ? { label: `Open ${label}`, href: url } : undefined);
+    if (!entry) return;
+    await sendViaClipboard(entry, destination);
   }
 
-  // Batch-triage speedup for desktop sessions (README frames Triage as a
+  // Batch-triage speedup for desktop sessions (README frames sorting as a
   // batch/later activity). Ignored while typing — the transcript editor
   // lives on this screen, and a "k" in a correction mustn't keep the entry.
   useEffect(() => {
@@ -123,25 +104,24 @@ export function TriageScreen() {
   });
 
   return (
-    <main className="flex flex-1 flex-col bg-jungle p-6 text-neutral-100">
-      <header className="mb-4 flex items-baseline justify-between gap-3">
-        <h1 className="font-heading text-2xl">Triage</h1>
-        {leftLabel && <span className="text-sm text-beaver">{leftLabel} left</span>}
-      </header>
+    <div className="flex flex-1 flex-col">
+      {leftLabel && <p className="mb-2 text-right text-sm text-beaver">{leftLabel} left</p>}
 
       <div className="flex min-h-0 flex-1 items-center justify-center">
         {loading ? (
-          <p className="text-sm text-beaver">Loading…</p>
+          <div className="w-full max-w-md">
+            <SkeletonCards count={1} />
+          </div>
         ) : !entry ? (
           <div className="text-center">
             <p className="text-sm text-beaver">
-              {skipped > 0 ? "That's everything else." : "Nothing left to triage."}
+              {skipped > 0 ? "That's everything else." : "Nothing left to sort."}
             </p>
             {skipped > 0 && (
               <>
                 <p className="mt-1 text-sm text-beaver">
-                  {skipped === 1 ? "1 skipped entry is" : `${skipped} skipped entries are`} still in
-                  your inbox.
+                  {skipped === 1 ? "1 skipped entry is" : `${skipped} skipped entries are`} still
+                  waiting in Sort.
                 </p>
                 <button
                   onClick={() => {
@@ -159,7 +139,7 @@ export function TriageScreen() {
           /* Keyed on the entry id so React remounts on advance — that resets
              the card's drag state for free, instead of an effect reaching in
              to zero it out after the fact. */
-          <TriageCard
+          <FocusCard
             key={entry._id}
             entry={entry}
             onKeep={handleKeep}
@@ -184,7 +164,7 @@ export function TriageScreen() {
           disabled={!entry}
           className="min-h-12 rounded-lg bg-engineering text-sm text-white disabled:opacity-30"
         >
-          Discard
+          Delete
         </button>
         {DESTINATIONS.filter((d) => d.primary).map((d) => (
           <button
@@ -232,24 +212,24 @@ export function TriageScreen() {
         </button>
       </div>
       {/* Keyboard shortcuts only mean anything with a keyboard. */}
-      <p className="mt-1 hidden text-center text-xs text-beaver sm:block">K keep · D discard · S skip</p>
-    </main>
+      <p className="mt-1 hidden text-center text-xs text-beaver sm:block">K keep · D delete · S skip</p>
+    </div>
   );
 }
 
-type TriageEntry = Doc<"entries"> & { audioUrl: string | null };
+type FocusEntry = Doc<"entries"> & { audioUrl: string | null };
 
 // Swipe right = Keep, left = Discard, alongside the four buttons which stay as
 // the explicit fallback affordance. Drag state lives here rather than in the
 // parent so remounting on a new entry resets it — see the key at the call site.
 const SWIPE_THRESHOLD = 80;
 
-function TriageCard({
+function FocusCard({
   entry,
   onKeep,
   onDiscard,
 }: {
-  entry: TriageEntry;
+  entry: FocusEntry;
   onKeep: () => void | Promise<void>;
   onDiscard: () => void | Promise<void>;
 }) {
@@ -335,7 +315,7 @@ function TriageCard({
               : "opacity-0"
         }`}
       >
-        {intent === "keep" ? "Keep →" : intent === "discard" ? "← Discard" : ""}
+        {intent === "keep" ? "Keep →" : intent === "discard" ? "← Delete" : ""}
       </div>
       <div className="mb-3 flex shrink-0 items-center gap-2 text-beaver">
         {entry.captureMode === "voice" ? (

@@ -77,14 +77,22 @@ export function EntryCard({
   actions,
   showStatus = false,
   initiallyExpanded = false,
+  editing: editingProp,
+  onEditingChange,
 }: {
   entry: EntryWithAudio;
   actions?: ReactNode;
   showStatus?: boolean;
   initiallyExpanded?: boolean;
+  // Optional control from outside, so a card action (Sort's ⋯) can open the
+  // editor without the card having to be expanded first.
+  editing?: boolean;
+  onEditingChange?: (editing: boolean) => void;
 }) {
   const [expanded, setExpanded] = useState(initiallyExpanded);
-  const [editing, setEditing] = useState(false);
+  const [editingState, setEditingState] = useState(false);
+  const editing = editingProp ?? editingState;
+  const setEditing = onEditingChange ?? setEditingState;
   // Read once per mount: a countdown in days doesn't need to tick live.
   const [now] = useState(() => Date.now());
   const text = transcriptText(entry);
@@ -140,6 +148,30 @@ export function EntryCard({
       {expanded && audioExpired && (
         <p className="mt-3 text-xs text-beaver">Audio was cleared 30 days after triage.</p>
       )}
+    </div>
+  );
+}
+
+/**
+ * Placeholder cards while a list loads, shaped like the real ones. Static on
+ * purpose (the README rules out autoplay animation), and nothing in them is
+ * tappable, so there are no live buttons under a "Loading…".
+ */
+export function SkeletonCards({ count = 3 }: { count?: number }) {
+  return (
+    <div aria-busy="true" aria-label="Loading" className="space-y-2">
+      {Array.from({ length: count }, (_, i) => (
+        <div key={i} aria-hidden className="rounded-lg border border-olive p-3">
+          <div className="flex items-start gap-3">
+            <div className="mt-0.5 h-4 w-4 shrink-0 rounded bg-olive/50" />
+            <div className="flex-1 space-y-2">
+              <div className="h-4 w-11/12 rounded bg-olive/50" />
+              <div className="h-4 w-2/3 rounded bg-olive/50" />
+              <div className="h-3 w-1/3 rounded bg-olive/30" />
+            </div>
+          </div>
+        </div>
+      ))}
     </div>
   );
 }

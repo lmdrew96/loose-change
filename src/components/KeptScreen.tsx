@@ -6,7 +6,9 @@ import { useConvexAuth, useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
 import { TrashIcon } from "@/components/icons";
-import { EntryCard } from "@/components/EntryCard";
+import { EntryCard, SkeletonCards } from "@/components/EntryCard";
+import { KeptSearch } from "@/components/KeptSearch";
+import { SettingsLink } from "@/components/AppNav";
 import { useEntryActions } from "@/components/useEntryActions";
 import { STATUS_LABELS } from "@/lib/labels";
 import { replaceQueryParams } from "@/lib/urlState";
@@ -44,7 +46,62 @@ function loadCursorStack(status: Status): (string | null)[] {
   return [null];
 }
 
+/**
+ * Where things end up: kept, sent on, or discarded, plus search across all of
+ * it. Search used to be its own tab; it lives here now because "find that
+ * thing I caught" is the same job as browsing what you kept.
+ */
 export function KeptScreen() {
+  const searchParams = useSearchParams();
+  const submittedQuery = searchParams.get("q") ?? "";
+  const [query, setQuery] = useState(submittedQuery);
+
+  return (
+    <main className="flex flex-1 flex-col bg-jungle p-6 text-neutral-100">
+      <header className="mb-4 flex items-center justify-between gap-3">
+        <h1 className="font-heading text-2xl">Kept</h1>
+        <SettingsLink />
+      </header>
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          replaceQueryParams({ q: query.trim() });
+        }}
+        role="search"
+        className="mb-4 flex gap-2"
+      >
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search everything you've caught…"
+          aria-label="Search transcripts"
+          className="min-h-11 min-w-0 flex-1 rounded-lg border border-olive bg-transparent px-3 text-base text-neutral-100 outline-none placeholder:text-beaver focus:border-gold"
+        />
+        <button type="submit" className="min-h-11 rounded-lg bg-gold px-4 text-sm font-medium text-jungle">
+          Search
+        </button>
+        {submittedQuery && (
+          <button
+            type="button"
+            onClick={() => {
+              setQuery("");
+              replaceQueryParams({ q: null, status: null });
+            }}
+            className="min-h-11 rounded-lg px-3 text-sm text-beaver hover:text-gold"
+          >
+            Clear
+          </button>
+        )}
+      </form>
+
+      {submittedQuery ? <KeptSearch query={submittedQuery} /> : <KeptBrowse />}
+    </main>
+  );
+}
+
+function KeptBrowse() {
   const { isAuthenticated } = useConvexAuth();
   const searchParams = useSearchParams();
   const status = asStatus(searchParams.get("tab"));
@@ -92,11 +149,7 @@ export function KeptScreen() {
   const activeTab = TABS.find((t) => t.status === status)!;
 
   return (
-    <main className="flex flex-1 flex-col bg-jungle p-6 text-neutral-100">
-      <header className="mb-4">
-        <h1 className="font-heading text-2xl">Archive</h1>
-      </header>
-
+    <>
       <div className="mb-4 flex gap-2" role="tablist" aria-label="Filter by status">
         {TABS.map((tab) => (
           <button
@@ -121,7 +174,7 @@ export function KeptScreen() {
       )}
 
       <div className="flex-1 space-y-2">
-        {result === undefined && <p className="text-sm text-beaver">Loading…</p>}
+        {result === undefined && <SkeletonCards />}
         {result?.page.length === 0 && <p className="text-sm text-beaver">{activeTab.empty}</p>}
         {result?.page
           .filter((entry) => entry._id !== highlightedId)
@@ -143,7 +196,7 @@ export function KeptScreen() {
                     onClick={() => void returnToInbox(entry._id)}
                     className="inline-flex min-h-11 items-center px-2 text-sm font-medium text-gold underline"
                   >
-                    Move to Inbox
+                    Back to Sort
                   </button>
                   {/* The same 30-day discard Triage and Search offer. It was
                       labelled "Delete" here, which implied it was permanent. */}
@@ -162,13 +215,13 @@ export function KeptScreen() {
       </div>
 
       <div className="mt-4 flex justify-between">
-        <button onClick={goPrev} disabled={cursorStack.length <= 1} className="min-h-11 px-2 text-sm text-gold disabled:opacity-30">
+        <button onClick={goPrev} disabled={!result || cursorStack.length <= 1} className="min-h-11 px-2 text-sm text-gold disabled:opacity-30">
           ← Previous
         </button>
         <button onClick={goNext} disabled={!result || result.isDone} className="min-h-11 px-2 text-sm text-gold disabled:opacity-30">
           Next →
         </button>
       </div>
-    </main>
+    </>
   );
 }

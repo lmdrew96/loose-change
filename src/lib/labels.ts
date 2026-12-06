@@ -9,14 +9,14 @@ export type Destination = NonNullable<Doc<"entries">["promotedTo"]>;
  * "Inbox", so the same thing had three names depending on where you looked.
  */
 export const STATUS_LABELS: Record<EntryStatus, string> = {
-  untriaged: "Inbox",
+  untriaged: "To sort",
   kept: "Kept",
   promoted: "Sent on",
   discarded: "Discarded",
 };
 
 // Mirrors lc_mark_promoted's destination enum exactly. The first two keep
-// their fixed positions in Triage's action grid; the rest live behind a
+// their fixed positions in focus mode's action grid; the rest live behind a
 // disclosure so every destination the MCP tool accepts is reachable in the app.
 // `url` is where "Open <App>" goes after a Send — a plain link, since none of
 // these apps is known to accept prefilled text (the clipboard is the handoff).

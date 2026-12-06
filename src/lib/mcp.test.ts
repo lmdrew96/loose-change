@@ -111,18 +111,18 @@ describe("reported outcomes", () => {
 // a tool without naming where it lives in the UI fails here rather than
 // quietly shipping a capability only Claude can use.
 const UI_SURFACE: Record<string, string> = {
-  lc_list_inbox: "InboxScreen — paginated untriaged list",
+  lc_list_inbox: "SortScreen — untriaged list (and focus mode, one at a time)",
   lc_list_archive: "KeptScreen — Kept / Sent on / Discarded tabs",
   lc_get_entry: "EntryCard — tap to expand; KeptScreen ?entry= deep link",
-  lc_search: "SearchScreen — query input + status filter chips",
-  lc_keep: "TriageScreen Keep button, K key, swipe right; SearchScreen Keep",
-  lc_discard: "TriageScreen Discard, D key, swipe left; KeptScreen + SearchScreen trash",
-  lc_undo_discard: "TriageScreen undo toast; KeptScreen Restore; SearchScreen Restore",
-  lc_return_to_inbox: "TriageScreen undo toast after Keep/Send; KeptScreen + SearchScreen Move to Inbox",
-  lc_mark_promoted: "TriageScreen destination buttons + More destinations disclosure",
+  lc_search: "KeptScreen search field + KeptSearch status filter chips",
+  lc_keep: "SortScreen card Keep; SortFocus Keep button, K key, swipe right; KeptSearch Keep",
+  lc_discard: "SortScreen card Delete; SortFocus Delete, D key, swipe left; KeptScreen + KeptSearch trash",
+  lc_undo_discard: "Delete undo toast; KeptScreen Restore; KeptSearch Restore",
+  lc_return_to_inbox: "Sort undo toast after Keep/Send; KeptScreen + KeptSearch Back to Sort",
+  lc_mark_promoted: "SortScreen card Send…; SortFocus destination buttons + More destinations disclosure",
   lc_retry_transcription: "EntryCard — expand a timed-out voice memo, Try transcribing again",
-  lc_update_transcript: "EntryCard + Triage card — Edit transcript, Save",
-  lc_revert_transcript: "EntryCard + Triage card — Revert to original on an edited transcript",
+  lc_update_transcript: "EntryCard (Sort ⋯ or expand) + focus card — Edit transcript, Save",
+  lc_revert_transcript: "EntryCard + focus card — Revert to original on an edited transcript",
   lc_get_stats: "SettingsScreen — Your captures breakdown",
   lc_capture_text: "RecordScreen — text mode",
 };
@@ -133,7 +133,7 @@ const UI_ONLY: Record<string, string> = {
   "voice capture": "binary audio does not fit JSON-RPC; lc_capture_text is the analogue",
   "mcp token generate/regenerate": "bootstraps MCP access, so exposing it over MCP is circular",
   "push subscribe/unsubscribe": "per-device browser permission, meaningless server-side",
-  "triage skip": "moves an ephemeral cursor, persists nothing",
+  "focus mode skip": "moves an ephemeral cursor, persists nothing",
   "download all captures":
     "a file handed to the person's device; MCP clients already page through the same entries with lc_list_inbox and lc_list_archive",
   "stuck capture inspect/discard": "the capture lives only in this device's IndexedDB and never reached the server",
@@ -166,7 +166,7 @@ describe("MCP ↔ UI parity", () => {
     ]);
   });
 
-  test("lc_list_archive covers exactly the Archive screen's tabs", () => {
+  test("lc_list_archive covers exactly the Kept screen's tabs", () => {
     const tool = TOOLS.find((t) => t.name === "lc_list_archive")!;
     expect(tool.inputSchema.properties.status.enum).toEqual(["kept", "promoted", "discarded"]);
   });
