@@ -136,8 +136,7 @@ export const isAlreadyKindled = (reply: string): boolean => reply.startsWith("Al
 
 /**
  * A connector URL must be https and point at that app, so a typo can't send
- * your captures (with a write token) somewhere else. Kenning runs on a
- * workers.dev host, so it's matched by its leading label.
+ * your captures (with a write token) somewhere else.
  */
 export function validateConnectionUrl(app: SendApp, raw: string): { ok: true; url: string } | { ok: false; error: string } {
   let url: URL;
@@ -153,10 +152,10 @@ export function validateConnectionUrl(app: SendApp, raw: string): { ok: true; ur
       ? host === "kindling.adhdesigns.dev"
       : app === "controlledchaos"
         ? host === "cc-mcp.adhdesigns.dev"
-        : host.startsWith("kenning.");
+        : host === "ken.adhdesigns.dev";
   if (!hostOk) {
     const expected =
-      app === "kindling" ? "kindling.adhdesigns.dev" : app === "controlledchaos" ? "cc-mcp.adhdesigns.dev" : "a kenning.… address";
+      app === "kindling" ? "kindling.adhdesigns.dev" : app === "controlledchaos" ? "cc-mcp.adhdesigns.dev" : "ken.adhdesigns.dev";
     return { ok: false, error: `That doesn't look like a ${SEND_APP_LABELS[app]} connector. It should be on ${expected}.` };
   }
   if (url.pathname === "/" || url.pathname === "") {

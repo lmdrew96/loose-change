@@ -11,7 +11,7 @@ import { SEND_DESTINATIONS, type SendDestination } from "@/lib/labels";
 const WHERE_TO_FIND: Record<SendDestination, string> = {
   kindling: "Kindling's MCP link: https://kindling.adhdesigns.dev/<token>/mcp",
   controlledchaos: "A ControlledChaos connector link from `pnpm mint-url` (https://cc-mcp.adhdesigns.dev/<token>)",
-  kenning: "Kenning's MCP link: https://kenning.…/<token>/mcp",
+  kenning: "Kenning's MCP link: https://ken.adhdesigns.dev/<token>/mcp",
 };
 
 /**
