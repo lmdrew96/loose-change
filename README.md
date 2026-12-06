@@ -9,7 +9,7 @@ Frictionless voice/text capture for stray thoughts that hit while driving, falli
 - **Auth**: Clerk
 - **Language**: TypeScript
 - **Transcription**: AssemblyAI
-- **Deployment**: Vercel
+- **Deployment**: Cloudflare Workers via OpenNext (moving from Vercel; see Deploying)
 
 ## Core Principle
 
@@ -188,6 +188,16 @@ The Vercel variable must be named exactly `CONVEX_DEPLOY_KEY`. Putting the key i
 
 `pnpm build` locally is just `next build` and never deploys anything. Use `npx convex dev` for the dev deployment.
 
+### Cloudflare Workers (replacing Vercel)
+
+The app is built for Workers with `@opennextjs/cloudflare` (`wrangler.jsonc`, `open-next.config.ts`). Workers Builds should run `pnpm cf:ci` as its build command and `npx wrangler deploy` as its deploy command. `cf:ci` does the same job as the Vercel build above: on `main` with a `CONVEX_DEPLOY_KEY` build variable it runs `convex deploy --cmd 'pnpm cf:build'`; on any other branch, or without the key, it only builds. Set the key only when Vercel stops deploying, so the two never race.
+
+`pnpm build` stays plain `next build` so Vercel keeps working until cutover. `pnpm cf:preview` runs the real Worker locally under workerd.
+
+Auth uses `src/middleware.ts` (edge), not Next 16's `proxy.ts`: OpenNext's support for the Node-runtime proxy is experimental. Next prints a deprecation notice for it; that's expected.
+
+Once the git connection exists, deploy only through it. A local `wrangler deploy` overwrites the dashboard's routes and variables.
+
 Convex refuses to deploy if `auth.config.ts` references an env var the target deployment doesn't have, but it does **not** check the others (they're read at runtime). When adding a Convex env var, set it on the production deployment in the Convex dashboard *before* pushing code that reads it.
 
 ## Environment Variables
@@ -204,6 +214,16 @@ These live in two different places.
 | `CLERK_SECRET_KEY` | Clerk auth | Yes |
 | `NEXT_PUBLIC_CLERK_SIGN_IN_URL` / `NEXT_PUBLIC_CLERK_SIGN_UP_URL` | `/sign-in` and `/sign-up` (embedded pages, not Clerk's hosted portal) | Yes |
 | `MCP_SHARED_SECRET` | Authenticates the MCP route to Convex. Must be identical to the Convex value. | Yes |
+
+### Cloudflare (Worker → Settings)
+
+Public values (`NEXT_PUBLIC_*`) are in `wrangler.jsonc` `vars` and mirrored as build-time fallbacks in `next.config.ts`; keep the two in sync.
+
+| Variable | Where | Description |
+|---|---|---|
+| `CLERK_SECRET_KEY` | Worker secret | Clerk auth (production instance) |
+| `MCP_SHARED_SECRET` | Worker secret | Must match the Convex value |
+| `CONVEX_DEPLOY_KEY` | Build variable (secret) | Production deploy key; set at cutover (see Deploying) |
 
 ### Convex (dashboard → deployment → Settings → Environment Variables)
 

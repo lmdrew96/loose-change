@@ -7,7 +7,7 @@ const SHELL_URL = "/";
 // Only genuinely public routes belong here. A Clerk-protected route would
 // follow the sign-in redirect during install (the service worker registers on
 // /sign-in too) and get cached as a sign-in page under its own key, for the
-// life of this cache. /offline is public via proxy.ts's isPublicRoute; "/"
+// life of this cache. /offline is public via middleware.ts's isPublicRoute; "/"
 // depends on who's signed in, so it's cached at runtime instead — see below.
 const PRECACHE_URLS = [OFFLINE_URL, "/manifest.webmanifest"];
 
@@ -50,7 +50,7 @@ async function handleStaticAsset(request) {
 // but only if its shell is on the device. Network-first keeps it fresh when
 // online, and the cached copy is what a cold offline start falls back to.
 //
-// Signed out, "/" is the public landing page instead (proxy.ts marks it with
+// Signed out, "/" is the public landing page instead (middleware.ts marks it with
 // this header). Caching that would replace Record for the next offline start.
 const LANDING_HEADER = "x-loose-change-landing";
 

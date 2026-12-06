@@ -20,7 +20,7 @@ const LANDING_HEADER = "x-loose-change-landing";
 // stranding the shared text on the landing page.
 const CAPTURE_PARAMS = [...Object.values(SHARE_PARAMS), "mode"];
 
-const proxy = clerkMiddleware(async (auth, req) => {
+const middleware = clerkMiddleware(async (auth, req) => {
   if (isPublicRoute(req)) return;
 
   if (req.nextUrl.pathname === "/") {
@@ -36,7 +36,7 @@ const proxy = clerkMiddleware(async (auth, req) => {
   await auth.protect();
 });
 
-export default proxy;
+export default middleware;
 
 export const config = {
   matcher: [

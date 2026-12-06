@@ -1,0 +1,34 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "loose-change",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // Clerk ships scripts to the browser via Function.prototype.toString();
+  // esbuild's __name wrappers break them there without this.
+  "keep_names": false,
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [
+    // OpenNext calls back into its own worker; must match "name".
+    { "binding": "WORKER_SELF_REFERENCE", "service": "loose-change" }
+  ],
+  "observability": { "enabled": true },
+  // Keep the workers.dev URL on: adding a custom domain flips it off unless
+  // it's set explicitly. Clerk production keys only work on
+  // change.adhdesigns.dev and its subdomains, so workers.dev can't sign in;
+  // verify signed-in flows on a subdomain before moving the main domain.
+  "workers_dev": true,
+  // Every route must be declared here, not only in the dashboard: deploys
+  // drop undeclared ones. Add change.adhdesigns.dev at cutover.
+  "routes": [],
+  // Public values only. Secrets (CLERK_SECRET_KEY, MCP_SHARED_SECRET) are
+  // Worker secrets set in the dashboard. Audio, transcription, the AssemblyAI
+  // webhook, crons and push all run in Convex, not here.
+  "vars": {
+    "NEXT_PUBLIC_CONVEX_URL": "https://exuberant-malamute-31.convex.cloud",
+    "NEXT_PUBLIC_CONVEX_SITE_URL": "https://exuberant-malamute-31.convex.site",
+    "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY": "pk_live_Y2xlcmsuY2hhbmdlLmFkaGRlc2lnbnMuZGV2JA",
+    "NEXT_PUBLIC_CLERK_SIGN_IN_URL": "/sign-in",
+    "NEXT_PUBLIC_CLERK_SIGN_UP_URL": "/sign-up"
+  }
+}
