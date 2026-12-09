@@ -53,11 +53,11 @@ function RetryTranscription({ entryId }: { entryId: Doc<"entries">["_id"] }) {
       <button
         onClick={handleRetry}
         disabled={state === "retrying"}
-        className="min-h-11 rounded-lg border border-olive px-4 text-sm text-beaver hover:text-gold disabled:opacity-30"
+        className="min-h-11 rounded-lg border border-surface-raised px-4 text-sm text-muted hover:text-copper-bright disabled:opacity-30"
       >
         Try transcribing again
       </button>
-      <p role="status" aria-live="polite" className="mt-1 text-xs text-beaver">
+      <p role="status" aria-live="polite" className="mt-1 text-xs text-muted">
         {state === "error" && "Couldn't start the retry — try again in a moment."}
       </p>
     </div>
@@ -80,6 +80,7 @@ export function EntryCard({
   editing: editingProp,
   onEditingChange,
   editDetails = false,
+  lid = false,
 }: {
   entry: EntryWithAudio;
   actions?: ReactNode;
@@ -91,6 +92,8 @@ export function EntryCard({
   onEditingChange?: (editing: boolean) => void;
   // Sort's edit also covers title, note and "Might go to".
   editDetails?: boolean;
+  // Sort's cards wear the patina jar lid: they're what's in the jar.
+  lid?: boolean;
 }) {
   const [expanded, setExpanded] = useState(initiallyExpanded);
   const [editingState, setEditingState] = useState(false);
@@ -106,9 +109,13 @@ export function EntryCard({
   const audioExpired = isVoice && entry.audioUrl === null && entry.audioDeletedAt !== null;
 
   return (
-    <div className="rounded-lg border border-olive p-3">
+    <div
+      className={`border border-surface-raised bg-surface p-3 ${
+        lid ? "rounded-b-lg rounded-t-2xl border-t-[3px] border-t-patina" : "rounded-lg"
+      }`}
+    >
       <div className="flex items-start gap-3">
-        <div className="mt-0.5 shrink-0 text-beaver">
+        <div className="mt-0.5 shrink-0 text-muted">
           <CaptureModeIcon mode={entry.captureMode} />
         </div>
         {editing ? (
@@ -124,9 +131,9 @@ export function EntryCard({
             {entry.title && <p className="mb-0.5 text-base font-semibold">{entry.title}</p>}
             <p className={`text-base ${expanded ? "whitespace-pre-wrap" : "line-clamp-2"}`}>{text}</p>
             {expanded && entry.note && (
-              <p className="mt-2 whitespace-pre-wrap text-sm text-beaver">Note: {entry.note}</p>
+              <p className="mt-2 whitespace-pre-wrap text-sm text-muted">Note: {entry.note}</p>
             )}
-            <p className="mt-1 text-xs text-beaver">
+            <p className="mt-1 text-xs text-muted">
               {formatTimestamp(entry.createdAt)}
               {/* Only a hint, and only while it's still waiting in Sort. */}
               {entry.status === "untriaged" && entry.mightGoTo && ` · Might go to ${destinationLabel(entry.mightGoTo)}`}
@@ -154,7 +161,7 @@ export function EntryCard({
           href={entry.promotedUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-2 inline-flex min-h-11 items-center text-sm text-gold underline"
+          className="mt-2 inline-flex min-h-11 items-center text-sm text-copper-bright underline"
         >
           View in {destinationLabel(entry.promotedTo)}
         </a>
@@ -165,7 +172,7 @@ export function EntryCard({
         <RetryTranscription entryId={entry._id} />
       )}
       {expanded && audioExpired && (
-        <p className="mt-3 text-xs text-beaver">Audio was cleared 30 days after triage.</p>
+        <p className="mt-3 text-xs text-muted">Audio was cleared 30 days after triage.</p>
       )}
     </div>
   );
@@ -176,17 +183,23 @@ export function EntryCard({
  * purpose (the README rules out autoplay animation), and nothing in them is
  * tappable, so there are no live buttons under a "Loading…".
  */
-export function SkeletonCards({ count = 3 }: { count?: number }) {
+export function SkeletonCards({ count = 3, lid = false }: { count?: number; lid?: boolean }) {
   return (
     <div aria-busy="true" aria-label="Loading" className="space-y-2">
       {Array.from({ length: count }, (_, i) => (
-        <div key={i} aria-hidden className="rounded-lg border border-olive p-3">
+        <div
+          key={i}
+          aria-hidden
+          className={`border border-surface-raised bg-surface p-3 ${
+            lid ? "rounded-b-lg rounded-t-2xl border-t-[3px] border-t-patina" : "rounded-lg"
+          }`}
+        >
           <div className="flex items-start gap-3">
-            <div className="mt-0.5 h-4 w-4 shrink-0 rounded bg-olive/50" />
+            <div className="mt-0.5 h-4 w-4 shrink-0 rounded bg-surface-raised" />
             <div className="flex-1 space-y-2">
-              <div className="h-4 w-11/12 rounded bg-olive/50" />
-              <div className="h-4 w-2/3 rounded bg-olive/50" />
-              <div className="h-3 w-1/3 rounded bg-olive/30" />
+              <div className="h-4 w-11/12 rounded bg-surface-raised" />
+              <div className="h-4 w-2/3 rounded bg-surface-raised" />
+              <div className="h-3 w-1/3 rounded bg-surface-raised/60" />
             </div>
           </div>
         </div>

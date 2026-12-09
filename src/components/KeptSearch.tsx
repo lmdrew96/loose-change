@@ -52,7 +52,7 @@ export function KeptSearch({ query }: { query: string }) {
             aria-pressed={filter.value === status}
             onClick={() => replaceQueryParams({ status: filter.value ?? null })}
             className={`min-h-11 rounded-full px-4 text-sm ${
-              filter.value === status ? "bg-gold font-medium text-jungle" : "text-beaver hover:text-gold"
+              filter.value === status ? "border border-patina bg-surface-raised font-bold text-ink" : "border border-transparent text-muted hover:text-copper-bright"
             }`}
           >
             {filter.label}
@@ -62,10 +62,10 @@ export function KeptSearch({ query }: { query: string }) {
 
       <div className="flex-1 space-y-2">
         {results === undefined && <SkeletonCards />}
-        {results?.length === 0 && <p className="text-sm text-beaver">No matches.</p>}
+        {results?.length === 0 && <p className="text-muted">No matches. Try a word you&rsquo;d have said out loud.</p>}
         {/* Search stops at the limit, so a full page probably isn't all of it. */}
         {results?.length === SEARCH_LIMIT && (
-          <p className="text-sm text-beaver">
+          <p className="text-sm text-muted">
             Showing the {SEARCH_LIMIT} most relevant — refine your search to narrow it.
           </p>
         )}
@@ -83,7 +83,7 @@ export function KeptSearch({ query }: { query: string }) {
                 {entry.status === "discarded" ? (
                   <button
                     onClick={() => void restore(entry._id)}
-                    className="inline-flex min-h-11 items-center px-2 text-sm font-medium text-gold underline"
+                    className="inline-flex min-h-11 items-center px-2 text-sm font-medium text-copper-bright underline"
                   >
                     Restore
                   </button>
@@ -92,7 +92,7 @@ export function KeptSearch({ query }: { query: string }) {
                     {entry.status !== "untriaged" && (
                       <button
                         onClick={() => void returnToInbox(entry._id)}
-                        className="inline-flex min-h-11 items-center px-2 text-sm font-medium text-gold underline"
+                        className="inline-flex min-h-11 items-center px-2 text-sm font-medium text-copper-bright underline"
                       >
                         Back to Sort
                       </button>
@@ -100,12 +100,12 @@ export function KeptSearch({ query }: { query: string }) {
                     {entry.status !== "kept" && (
                       <button
                         onClick={() => void keep(entry._id)}
-                        className="inline-flex min-h-11 items-center px-2 text-sm font-medium text-gold underline"
+                        className="inline-flex min-h-11 items-center px-2 text-sm font-medium text-copper-bright underline"
                       >
                         Keep
                       </button>
                     )}
-                    <button onClick={() => void discard(entry._id)} className="inline-flex min-h-11 items-center px-2 text-sm text-beaver hover:text-neutral-100">
+                    <button onClick={() => void discard(entry._id)} className="inline-flex min-h-11 items-center px-2 text-sm text-muted hover:text-ink">
                       Delete
                     </button>
                   </>

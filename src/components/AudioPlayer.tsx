@@ -80,7 +80,7 @@ export function AudioPlayer({ src }: { src: string }) {
       <button
         onClick={togglePlay}
         aria-label={playing ? "Pause" : "Play"}
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gold text-jungle"
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface-raised text-ink hover:text-copper-bright"
       >
         {playing ? <PauseIcon size={16} /> : <PlayIcon size={16} />}
       </button>
@@ -95,7 +95,7 @@ export function AudioPlayer({ src }: { src: string }) {
         aria-label="Seek"
         // The native track keeps its thin look while the input itself is a
         // 44px-tall touch target.
-        className="h-11 flex-1 cursor-pointer accent-gold disabled:cursor-default disabled:opacity-50"
+        className="h-11 flex-1 cursor-pointer accent-copper disabled:cursor-default disabled:opacity-50"
       />
     </div>
   );

@@ -46,7 +46,7 @@ export function AppNav() {
       <div aria-hidden className="h-[calc(3.5rem+env(safe-area-inset-bottom))] shrink-0" />
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-olive bg-jungle pb-[env(safe-area-inset-bottom)]"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-surface-raised bg-page pb-[env(safe-area-inset-bottom)]"
       >
         <ul className="mx-auto flex max-w-lg">
           {TABS.map(({ href, label, Icon }) => {
@@ -60,15 +60,27 @@ export function AppNav() {
                   // bolder label as well as colour.
                   className={`flex min-h-14 flex-col items-center justify-center gap-1 border-t-2 ${
                     current
-                      ? "border-gold font-semibold text-gold"
-                      : "border-transparent text-beaver hover:text-neutral-100"
+                      ? "border-copper font-semibold text-copper-bright"
+                      : "border-transparent text-muted hover:text-ink"
                   }`}
                 >
-                  <Icon size={20} />
-                  {/* A plain number in brackets, not a red badge. */}
+                  <span className="relative">
+                    <Icon size={20} />
+                    {/* A copper coin, not a red alert badge: it counts what's
+                        in the jar, it doesn't nag. Hidden from screen readers,
+                        which hear the count in the label instead. */}
+                    {href === "/sort" && sortCount && (
+                      <span
+                        aria-hidden
+                        className="font-coin absolute -top-1.5 left-3.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-copper px-1 text-[10px] leading-none text-on-copper shadow-[inset_0_0_0_1.5px_var(--lc-copper-bright)]"
+                      >
+                        {sortCount}
+                      </span>
+                    )}
+                  </span>
                   <span className="text-xs leading-none">
                     {label}
-                    {href === "/sort" && sortCount && ` (${sortCount})`}
+                    {href === "/sort" && sortCount && <span className="sr-only"> ({sortCount} waiting)</span>}
                   </span>
                 </Link>
               </li>
@@ -85,7 +97,7 @@ export function SettingsLink() {
   return (
     <Link
       href="/settings"
-      className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-sm text-beaver hover:text-gold"
+      className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-sm text-muted hover:text-copper-bright"
     >
       <SettingsIcon size={18} />
       Settings

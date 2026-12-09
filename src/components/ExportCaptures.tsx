@@ -87,19 +87,19 @@ export function ExportCaptures() {
 
   return (
     <section className="mb-8">
-      <h2 className="mb-2 text-sm font-medium text-beaver">Your data</h2>
-      <p className="mb-3 text-sm text-beaver">
+      <h2 className="mb-2 text-sm font-medium text-muted">Your data</h2>
+      <p className="mb-3 text-sm text-muted">
         Download every capture as a Markdown file — date, how it was captured, where it ended up, and the
         transcript. Audio isn&rsquo;t included; its links expire, so they wouldn&rsquo;t work in a backup.
       </p>
       <button
         onClick={() => void handleExport()}
         disabled={state.kind === "working"}
-        className="min-h-11 rounded-lg bg-olive px-4 text-sm text-white disabled:opacity-30"
+        className="min-h-11 rounded-lg bg-surface-raised px-4 text-sm text-ink disabled:opacity-30"
       >
         {state.kind === "working" ? "Preparing…" : "Download all captures"}
       </button>
-      <div role="status" aria-live="polite" className="mt-2 text-sm text-beaver">
+      <div role="status" aria-live="polite" className="mt-2 text-sm text-muted">
         {state.kind === "working" && `Collected ${state.collected} so far…`}
         {state.kind === "done" && (
           <>
@@ -113,7 +113,7 @@ export function ExportCaptures() {
                 Don&rsquo;t see it?{" "}
                 <button
                   onClick={() => void handleShare(state.file)}
-                  className="min-h-11 font-medium text-gold underline"
+                  className="min-h-11 font-medium text-copper-bright underline"
                 >
                   Share the file instead
                 </button>
@@ -122,7 +122,7 @@ export function ExportCaptures() {
           </>
         )}
         {state.kind === "error" && (
-          <p className="text-engineering">
+          <p className="text-alert">
             Couldn&rsquo;t finish the download — check your connection and try again. Nothing was changed.
           </p>
         )}

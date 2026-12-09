@@ -24,8 +24,8 @@ export function SendConnections() {
 
   return (
     <section id="connections" className="mb-8 scroll-mt-6">
-      <h2 className="mb-2 text-sm font-medium text-beaver">Send to other apps</h2>
-      <p className="mb-3 text-sm text-beaver">
+      <h2 className="mb-2 text-sm font-medium text-muted">Send to other apps</h2>
+      <p className="mb-3 text-sm text-muted">
         Send… in Sort writes straight into these apps. Paste each app&rsquo;s connector link once (the same link
         you gave Claude).
       </p>
@@ -69,24 +69,24 @@ function ConnectionRow({ app, label, connected }: { app: SendDestination; label:
   const showForm = editing || connected === false;
 
   return (
-    <li className="rounded-lg border border-olive p-3">
+    <li className="rounded-lg border border-surface-raised p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-sm font-medium">{label}</span>
-        <span className="text-sm text-beaver">
+        <span className="text-sm text-muted">
           {connected === undefined ? "" : connected ? "Connected" : "Not connected"}
         </span>
       </div>
 
       {connected && !editing && (
         <div className="mt-1 flex gap-2">
-          <button onClick={() => setEditing(true)} className="min-h-11 px-2 text-sm text-gold underline">
+          <button onClick={() => setEditing(true)} className="min-h-11 px-2 text-sm text-copper-bright underline">
             Replace link
           </button>
           <button
             onClick={() =>
               void runAction(`Couldn't disconnect ${label}. Try again.`, () => removeConnection({ app }))
             }
-            className="min-h-11 px-2 text-sm text-beaver underline hover:text-neutral-100"
+            className="min-h-11 px-2 text-sm text-muted underline hover:text-ink"
           >
             Disconnect
           </button>
@@ -110,15 +110,15 @@ function ConnectionRow({ app, label, connected }: { app: SendDestination; label:
               placeholder="https://…"
               autoComplete="off"
               spellCheck={false}
-              className="min-h-11 w-full rounded-lg border border-olive bg-transparent px-3 text-base text-neutral-100 outline-none placeholder:text-beaver focus:border-gold"
+              className="min-h-11 w-full rounded-lg border border-surface-raised bg-transparent px-3 text-base text-ink outline-none placeholder:text-muted focus:border-patina"
             />
           </label>
-          <p className="mt-1 text-xs text-beaver">{WHERE_TO_FIND[app]}</p>
+          <p className="mt-1 text-xs text-muted">{WHERE_TO_FIND[app]}</p>
           <div className="mt-2 flex gap-2">
             <button
               type="submit"
               disabled={saving || url.trim() === ""}
-              className="min-h-11 rounded-lg bg-gold px-4 text-sm font-medium text-jungle disabled:opacity-30"
+              className="min-h-11 rounded-lg bg-copper px-4 text-sm font-medium text-on-copper disabled:opacity-30"
             >
               {saving ? "Saving…" : "Save"}
             </button>
@@ -130,14 +130,14 @@ function ConnectionRow({ app, label, connected }: { app: SendDestination; label:
                   setUrl("");
                   setError(null);
                 }}
-                className="min-h-11 rounded-lg px-4 text-sm text-beaver hover:text-neutral-100"
+                className="min-h-11 rounded-lg px-4 text-sm text-muted hover:text-ink"
               >
                 Cancel
               </button>
             )}
           </div>
           {error && (
-            <p role="alert" className="mt-1 text-sm text-engineering">
+            <p role="alert" className="mt-1 text-sm text-alert">
               {error}
             </p>
           )}

@@ -17,7 +17,7 @@ import {
 type SendableEntry = Pick<Doc<"entries">, "_id" | "transcript" | "title" | "note" | "mightGoTo">;
 
 const fieldClass =
-  "w-full rounded-lg border border-olive bg-transparent px-3 text-base text-neutral-100 outline-none placeholder:text-beaver focus:border-gold";
+  "w-full rounded-lg border border-surface-raised bg-transparent px-3 text-base text-ink outline-none placeholder:text-muted focus:border-patina";
 
 /**
  * Sending is the thought-out half of the app: pick where it goes, tidy the
@@ -98,7 +98,7 @@ export function SendSheet({
         onClick={(e) => e.stopPropagation()}
         // Stops focus mode's swipe handler from treating taps in here as a drag.
         onPointerDown={(e) => e.stopPropagation()}
-        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-olive bg-jungle p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-neutral-100 sm:rounded-2xl"
+        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-surface-raised bg-page p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-ink sm:rounded-2xl"
       >
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2 id={titleId} className="font-heading text-xl">
@@ -107,7 +107,7 @@ export function SendSheet({
           <button
             onClick={onClose}
             disabled={sending}
-            className="min-h-11 rounded-lg px-3 text-sm text-beaver hover:text-neutral-100 disabled:opacity-30"
+            className="min-h-11 rounded-lg px-3 text-sm text-muted hover:text-ink disabled:opacity-30"
           >
             Cancel
           </button>
@@ -124,7 +124,7 @@ export function SendSheet({
                 setError(null);
               }}
               className={`min-h-12 rounded-lg px-2 text-sm ${
-                destination === d.id ? "bg-gold font-medium text-jungle" : "border border-olive text-beaver hover:text-gold"
+                destination === d.id ? "border border-patina bg-surface-raised font-bold text-ink" : "border border-surface-raised text-muted hover:text-copper-bright"
               }`}
             >
               {d.label}
@@ -133,18 +133,18 @@ export function SendSheet({
         </div>
 
         <label className="mb-3 block">
-          <span className="mb-1 block text-sm text-beaver">Text</span>
+          <span className="mb-1 block text-sm text-muted">Text</span>
           <textarea
             value={text}
             onChange={(e) => setText(e.target.value)}
             rows={5}
             className={`${fieldClass} resize-y py-2`}
           />
-          <span className="mt-1 block text-xs text-beaver">Your capture stays as it was. Only this copy is sent.</span>
+          <span className="mt-1 block text-xs text-muted">Your capture stays as it was. Only this copy is sent.</span>
         </label>
 
         <label className="mb-3 block">
-          <span className="mb-1 block text-sm text-beaver">Title (optional)</span>
+          <span className="mb-1 block text-sm text-muted">Title (optional)</span>
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
@@ -154,17 +154,17 @@ export function SendSheet({
         </label>
 
         <label className="mb-3 block">
-          <span className="mb-1 block text-sm text-beaver">Note (optional)</span>
+          <span className="mb-1 block text-sm text-muted">Note (optional)</span>
           <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} className={`${fieldClass} resize-y py-2`} />
         </label>
 
         {destination === "kindling" && (
           <label className="mb-3 block">
-            <span className="mb-1 block text-sm text-beaver">Kind of idea</span>
+            <span className="mb-1 block text-sm text-muted">Kind of idea</span>
             <select
               value={kind}
               onChange={(e) => setKind(e.target.value as KindlingKind)}
-              className={`${fieldClass} min-h-11 bg-jungle`}
+              className={`${fieldClass} min-h-11 bg-page`}
             >
               {KINDLING_KIND_OPTIONS.map((k) => (
                 <option key={k.id} value={k.id}>
@@ -175,10 +175,10 @@ export function SendSheet({
           </label>
         )}
         {error && (
-          <div role="alert" className="mb-3 rounded-lg border border-olive p-3 text-sm">
+          <div role="alert" className="mb-3 rounded-lg border border-surface-raised p-3 text-sm">
             <p>{error.message}</p>
             {error.needsConnection && (
-              <Link href="/settings#connections" className="mt-1 inline-flex min-h-11 items-center text-gold underline">
+              <Link href="/settings#connections" className="mt-1 inline-flex min-h-11 items-center text-copper-bright underline">
                 Open Settings
               </Link>
             )}
@@ -188,7 +188,7 @@ export function SendSheet({
         <button
           onClick={() => void send()}
           disabled={!canSend}
-          className="min-h-12 w-full rounded-lg bg-gold font-medium text-jungle disabled:opacity-30"
+          className="min-h-12 w-full rounded-lg bg-copper font-medium text-on-copper disabled:opacity-30"
         >
           {sending
             ? `Sending to ${label}…`
@@ -224,7 +224,7 @@ export function MightGoToPicker({
           aria-checked={value === d.id}
           onClick={() => onChange(value === d.id ? null : d.id)}
           className={`min-h-11 rounded-full px-3 text-sm ${
-            value === d.id ? "bg-gold font-medium text-jungle" : "border border-olive text-beaver hover:text-gold"
+            value === d.id ? "border border-patina bg-surface-raised font-bold text-ink" : "border border-surface-raised text-muted hover:text-copper-bright"
           }`}
         >
           {d.label}

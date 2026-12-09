@@ -1,41 +1,139 @@
 @import "tailwindcss";
 
-/* Loose Change is dark-only by design (see README) — no app-wide light
-   theme or toggle exists. */
+/* Penny jar. Dark is the default; light ("Polished") applies when the system
+   asks for it, or when picked in Settings (which sets data-theme on <html>
+   and overrides the system either way). Copper is the one loud colour.
+
+   Contrast (WCAG AA, 4.5:1 for normal text), checked for every pairing used:
+   ink and muted pass on page, surface and surface-raised in both modes;
+   on-copper on copper is 5.1:1 dark / 4.8:1 light. Copper itself is too dim
+   for small text in light mode (4.3:1 on page), so copper-coloured *text*
+   uses copper-bright, which passes everywhere. The spec gives no light values
+   for copper-bright or surface-raised; the ones below were picked to pass. */
 :root {
-  --background: #15342e;
-  --foreground: #ededed;
+  color-scheme: dark;
+  --lc-page: #1a2226;
+  --lc-surface: #232e33;
+  --lc-surface-raised: #2c3a40;
+  --lc-patina: #6fb3ad;
+  --lc-copper: #c87f4a;
+  --lc-copper-bright: #e09a62;
+  --lc-ink: #efe3d1;
+  --lc-muted: #a9b8b6;
+  --lc-on-copper: #1a2226;
+  /* Errors and destructive confirmations only. Not in the spec's tables,
+     which have no error colour; kept soft so copper stays the loud one. */
+  --lc-alert: #f08a7a;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+    --lc-page: #f5ede1;
+    --lc-surface: #fffaf2;
+    --lc-surface-raised: #eadfce;
+    --lc-patina: #2f7a74;
+    --lc-copper: #a45f2e;
+    --lc-copper-bright: #8f4f22;
+    --lc-ink: #2a2622;
+    --lc-muted: #6b625a;
+    --lc-on-copper: #fffaf2;
+    --lc-alert: #b3261e;
+  }
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --lc-page: #f5ede1;
+  --lc-surface: #fffaf2;
+  --lc-surface-raised: #eadfce;
+  --lc-patina: #2f7a74;
+  --lc-copper: #a45f2e;
+  --lc-copper-bright: #8f4f22;
+  --lc-ink: #2a2622;
+  --lc-muted: #6b625a;
+  --lc-on-copper: #fffaf2;
+  --lc-alert: #b3261e;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-nunito);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-yellow-yaks);
+  --color-page: var(--lc-page);
+  --color-surface: var(--lc-surface);
+  --color-surface-raised: var(--lc-surface-raised);
+  --color-patina: var(--lc-patina);
+  --color-copper: var(--lc-copper);
+  --color-copper-bright: var(--lc-copper-bright);
+  --color-ink: var(--lc-ink);
+  --color-muted: var(--lc-muted);
+  --color-on-copper: var(--lc-on-copper);
+  --color-alert: var(--lc-alert);
 
-  /* Engie Designs palette */
-  /* Lightened from #948870 — the original computed ~3.85:1 on bg-jungle,
-     below WCAG AA's 4.5:1 for normal text (this token is used for
-     timestamps, helper copy, and nav links app-wide). ~4.76:1 now. */
-  --color-beaver: #a69882;
-  --color-olive: #55553d;
-  --color-jungle: #15342e;
-  --color-gold: #d19e2c;
-  --color-engineering: #b71007;
+  --font-sans: var(--font-atkinson);
+  --font-heading: var(--font-franklin);
+  /* The coin counter only: the Sort tab badge and "N in the jar". */
+  --font-coin: var(--font-atari);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--lc-page);
+  color: var(--lc-ink);
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
 }
 
-/* The README rules out autoplay animation. The recording pulse and the Triage
-   swipe transition are user-triggered rather than autoplay, but a sustained
-   pulse is still motion nobody asked for — so honour the OS preference. State
-   stays legible without it: the record button also changes colour and swaps to
-   a stop icon, and the swipe card carries a text label. */
+/* Focus ring in patina everywhere, so it never competes with copper. */
+:focus-visible {
+  outline: 2px solid var(--lc-patina);
+  outline-offset: 2px;
+}
+
+/* The Catch mic: a copper coin with a milled (ridged) edge. The ridges are a
+   repeating conic gradient on a ring just inside the rim. */
+.coin {
+  position: relative;
+  background: radial-gradient(circle at 35% 30%, var(--lc-copper-bright), var(--lc-copper) 60%);
+  color: var(--lc-on-copper);
+  box-shadow:
+    inset 0 0 0 6px var(--lc-copper),
+    0 4px 14px rgb(0 0 0 / 0.25);
+}
+.coin::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: repeating-conic-gradient(rgb(0 0 0 / 0.28) 0deg 3deg, transparent 3deg 9deg);
+  mask: radial-gradient(circle, transparent calc(100% - 7px), #000 calc(100% - 6px));
+  pointer-events: none;
+}
+
+/* Saving drops a small coin into the jar. Off under reduced motion (the block
+   below also flattens it); "Saved ✓" carries the same news without it. */
+@keyframes coin-drop {
+  0% {
+    transform: translateY(-48px) scale(0.9);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  75% {
+    transform: translateY(14px) scale(0.75);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(20px) scale(0.6);
+    opacity: 0;
+  }
+}
+.coin-drop {
+  animation: coin-drop 700ms cubic-bezier(0.5, 0, 0.75, 0) both;
+}
+
+/* The README rules out autoplay animation. The recording pulse, the Triage
+   swipe transition and the coin drop are user-triggered rather than autoplay,
+   but motion nobody asked for should still honour the OS preference. State
+   stays legible without it: the record button also swaps to a stop icon, and
+   saving says "Saved ✓". */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -44,5 +142,8 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  .coin-drop {
+    display: none;
   }
 }

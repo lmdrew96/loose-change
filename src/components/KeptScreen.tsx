@@ -18,9 +18,9 @@ const PAGE_SIZE = 20;
 // could only reach them by guessing a search term. Kept stays the default
 // since it's the archive you actually revisit.
 const TABS = [
-  { status: "kept", label: STATUS_LABELS.kept, empty: "Nothing kept yet." },
-  { status: "promoted", label: STATUS_LABELS.promoted, empty: "Nothing sent to another app yet." },
-  { status: "discarded", label: STATUS_LABELS.discarded, empty: "Nothing deleted." },
+  { status: "kept", label: STATUS_LABELS.kept, empty: "No keepers yet. The good ones from Sort end up here." },
+  { status: "promoted", label: STATUS_LABELS.promoted, empty: "Nothing’s left the jar yet. Send something from Sort." },
+  { status: "discarded", label: STATUS_LABELS.discarded, empty: "Nothing tossed. Deleted captures wait here for 30 days." },
 ] as const;
 
 type Status = (typeof TABS)[number]["status"];
@@ -56,7 +56,7 @@ export function KeptScreen() {
   const [query, setQuery] = useState(submittedQuery);
 
   return (
-    <main className="flex flex-1 flex-col bg-jungle p-6 text-neutral-100">
+    <main className="flex flex-1 flex-col bg-page p-6 text-ink">
       <header className="mb-4 flex items-center justify-between gap-3">
         <h1 className="font-heading text-2xl">Kept</h1>
         <SettingsLink />
@@ -76,9 +76,9 @@ export function KeptScreen() {
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search everything you've caught…"
           aria-label="Search transcripts"
-          className="min-h-11 min-w-0 flex-1 rounded-lg border border-olive bg-transparent px-3 text-base text-neutral-100 outline-none placeholder:text-beaver focus:border-gold"
+          className="min-h-11 min-w-0 flex-1 rounded-lg border border-surface-raised bg-transparent px-3 text-base text-ink outline-none placeholder:text-muted focus:border-patina"
         />
-        <button type="submit" className="min-h-11 rounded-lg bg-gold px-4 text-sm font-medium text-jungle">
+        <button type="submit" className="min-h-11 rounded-lg bg-copper px-4 text-sm font-medium text-on-copper">
           Search
         </button>
         {submittedQuery && (
@@ -88,7 +88,7 @@ export function KeptScreen() {
               setQuery("");
               replaceQueryParams({ q: null, status: null });
             }}
-            className="min-h-11 rounded-lg px-3 text-sm text-beaver hover:text-gold"
+            className="min-h-11 rounded-lg px-3 text-sm text-muted hover:text-copper-bright"
           >
             Clear
           </button>
@@ -157,7 +157,7 @@ function KeptBrowse() {
             aria-selected={tab.status === status}
             onClick={() => selectStatus(tab.status)}
             className={`min-h-11 rounded-full px-4 text-sm ${
-              tab.status === status ? "bg-gold font-medium text-jungle" : "text-beaver hover:text-gold"
+              tab.status === status ? "border border-patina bg-surface-raised font-bold text-ink" : "border border-transparent text-muted hover:text-copper-bright"
             }`}
           >
             {tab.label}
@@ -167,14 +167,14 @@ function KeptBrowse() {
 
       {highlighted && (
         <div className="mb-4">
-          <p className="mb-2 text-xs text-beaver">From your reminder</p>
+          <p className="mb-2 text-xs text-muted">From your reminder</p>
           <EntryCard entry={highlighted} initiallyExpanded showStatus />
         </div>
       )}
 
       <div className="flex-1 space-y-2">
         {result === undefined && <SkeletonCards />}
-        {result?.page.length === 0 && <p className="text-sm text-beaver">{activeTab.empty}</p>}
+        {result?.page.length === 0 && <p className="text-muted">{activeTab.empty}</p>}
         {result?.page
           .filter((entry) => entry._id !== highlightedId)
           .map((entry) => (
@@ -185,7 +185,7 @@ function KeptBrowse() {
               status === "discarded" ? (
                 <button
                   onClick={() => void restore(entry._id)}
-                  className="inline-flex min-h-11 items-center px-2 text-sm font-medium text-gold underline"
+                  className="inline-flex min-h-11 items-center px-2 text-sm font-medium text-copper-bright underline"
                 >
                   Restore
                 </button>
@@ -193,13 +193,13 @@ function KeptBrowse() {
                 <>
                   <button
                     onClick={() => void returnToInbox(entry._id)}
-                    className="inline-flex min-h-11 items-center px-2 text-sm font-medium text-gold underline"
+                    className="inline-flex min-h-11 items-center px-2 text-sm font-medium text-copper-bright underline"
                   >
                     Back to Sort
                   </button>
                   {/* The same 30-day soft delete as everywhere else, in the same
                       calm style: the undo is the safety net, not a red button. */}
-                  <button onClick={() => void discard(entry._id)} className="inline-flex min-h-11 items-center px-2 text-sm text-beaver hover:text-neutral-100">
+                  <button onClick={() => void discard(entry._id)} className="inline-flex min-h-11 items-center px-2 text-sm text-muted hover:text-ink">
                     Delete
                   </button>
                 </>
@@ -210,10 +210,10 @@ function KeptBrowse() {
       </div>
 
       <div className="mt-4 flex justify-between">
-        <button onClick={goPrev} disabled={!result || cursorStack.length <= 1} className="min-h-11 px-2 text-sm text-gold disabled:opacity-30">
+        <button onClick={goPrev} disabled={!result || cursorStack.length <= 1} className="min-h-11 px-2 text-sm text-copper-bright disabled:opacity-30">
           ← Previous
         </button>
-        <button onClick={goNext} disabled={!result || result.isDone} className="min-h-11 px-2 text-sm text-gold disabled:opacity-30">
+        <button onClick={goNext} disabled={!result || result.isDone} className="min-h-11 px-2 text-sm text-copper-bright disabled:opacity-30">
           Next →
         </button>
       </div>

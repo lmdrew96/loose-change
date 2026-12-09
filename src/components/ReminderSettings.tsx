@@ -27,7 +27,7 @@ const HOUR_LABELS = Array.from({ length: 24 }, (_, hour) =>
 const nextFormatter = new Intl.DateTimeFormat(undefined, { weekday: "long", hour: "numeric", minute: "2-digit" });
 
 const selectClass =
-  "min-h-11 rounded-lg border border-olive bg-jungle px-3 text-base text-neutral-100 outline-none focus:border-gold";
+  "min-h-11 rounded-lg border border-surface-raised bg-page px-3 text-base text-ink outline-none focus:border-patina";
 
 /**
  * When this device's reminder arrives. A nudge that lands at a
@@ -42,7 +42,7 @@ export function ReminderSettings({ endpoint }: { endpoint: string }) {
   const [now] = useState(() => Date.now());
   const [saved, setSaved] = useState(false);
 
-  if (stored === undefined) return <p className="mt-3 text-sm text-beaver">Loading your reminder time…</p>;
+  if (stored === undefined) return <p className="mt-3 text-sm text-muted">Loading your reminder time…</p>;
   // Subscribed in the browser but unknown to the server (e.g. mid-sync).
   if (stored === null) return null;
 
@@ -63,7 +63,7 @@ export function ReminderSettings({ endpoint }: { endpoint: string }) {
   return (
     <div className="mt-4 space-y-3">
       <div className="flex flex-wrap items-center gap-2">
-        <label className="flex flex-col gap-1 text-sm text-beaver">
+        <label className="flex flex-col gap-1 text-sm text-muted">
           How often
           <select
             value={shown.frequency}
@@ -75,7 +75,7 @@ export function ReminderSettings({ endpoint }: { endpoint: string }) {
           </select>
         </label>
         {shown.frequency === "weekly" && (
-          <label className="flex flex-col gap-1 text-sm text-beaver">
+          <label className="flex flex-col gap-1 text-sm text-muted">
             Day
             <select
               value={shown.dayOfWeek}
@@ -90,7 +90,7 @@ export function ReminderSettings({ endpoint }: { endpoint: string }) {
             </select>
           </label>
         )}
-        <label className="flex flex-col gap-1 text-sm text-beaver">
+        <label className="flex flex-col gap-1 text-sm text-muted">
           Time
           <select
             value={shown.hour}
@@ -105,7 +105,7 @@ export function ReminderSettings({ endpoint }: { endpoint: string }) {
           </select>
         </label>
       </div>
-      <p role="status" aria-live="polite" className="text-sm text-beaver">
+      <p role="status" aria-live="polite" className="text-sm text-muted">
         {saved && "Saved. "}
         {next !== null && `Next reminder: ${nextFormatter.format(next)}`}
       </p>

@@ -57,14 +57,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         className={`pointer-events-none fixed inset-x-0 z-50 flex justify-center px-4 ${position}`}
       >
         {toast && (
-          <div className="pointer-events-auto flex max-w-md flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-2xl bg-olive px-4 py-2 text-sm text-white shadow-lg">
+          <div className="pointer-events-auto flex max-w-md flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-2xl bg-surface-raised px-4 py-2 text-sm text-ink shadow-lg">
             <span>{toast.message}</span>
             {toast.link && (
               <a
                 href={toast.link.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center font-medium text-gold underline"
+                className="inline-flex min-h-11 items-center font-medium text-copper-bright underline"
               >
                 {toast.link.label}
               </a>
@@ -76,7 +76,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                   setToast(null);
                   onClick();
                 }}
-                className="min-h-11 font-medium text-gold underline"
+                className="min-h-11 font-medium text-copper-bright underline"
               >
                 {toast.action.label}
               </button>

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Nunito, Geist_Mono } from "next/font/google";
+import { Atkinson_Hyperlegible } from "next/font/google";
 import localFont from "next/font/local";
 import { ClerkProvider } from "@clerk/nextjs";
 import { ConvexClientProvider } from "@/components/ConvexClientProvider";
@@ -9,22 +9,31 @@ import { OfflineSyncBootstrap } from "@/components/OfflineSyncBootstrap";
 import { OfflineNotice } from "@/components/OfflineNotice";
 import { ToastProvider } from "@/components/Toast";
 import { LayoutAppNav } from "@/components/AppNav";
+import { THEME_BOOT_SCRIPT } from "@/lib/themeBoot";
 import "./globals.css";
 
-const nunito = Nunito({
-  variable: "--font-nunito",
+// Everything you read and tap.
+const atkinson = Atkinson_Hyperlegible({
+  variable: "--font-atkinson",
   subsets: ["latin"],
+  weight: ["400", "700"],
+  style: ["normal", "italic"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+// Wordmark and headings.
+const franklin = localFont({
+  src: "../../public/fonts/BenjaminFranklin-qZn5.ttf",
+  variable: "--font-franklin",
+  weight: "400",
+  style: "normal",
+  display: "swap",
 });
 
-const yellowYaks = localFont({
-  src: "../../public/Assets/YellowYaksYelpAndYodelMedium-Zaqx.ttf",
-  variable: "--font-yellow-yaks",
-  weight: "500",
+// The coin counter only (Sort tab badge, "N in the jar").
+const atari = localFont({
+  src: "../../public/fonts/AtariClassic-gry3.ttf",
+  variable: "--font-atari",
+  weight: "400",
   style: "normal",
   display: "swap",
 });
@@ -41,7 +50,11 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#15342E",
+  // The page colour of each palette, so the browser chrome matches.
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f5ede1" },
+    { media: "(prefers-color-scheme: dark)", color: "#1a2226" },
+  ],
 };
 
 export default function RootLayout({
@@ -53,8 +66,13 @@ export default function RootLayout({
     <ClerkProvider>
       <html
         lang="en"
-        className={`${nunito.variable} ${geistMono.variable} ${yellowYaks.variable} h-full antialiased`}
+        className={`${atkinson.variable} ${franklin.variable} ${atari.variable} h-full antialiased`}
+        // The boot script sets data-theme before React hydrates.
+        suppressHydrationWarning
       >
+        <head>
+          <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+        </head>
         <body className="min-h-full flex flex-col">
           <ConvexClientProvider>
             <ToastProvider>

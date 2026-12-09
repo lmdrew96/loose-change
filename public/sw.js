@@ -1,6 +1,6 @@
 // Bumped whenever the caching strategy changes — activate() drops every other
 // cache, which also evicts anything a previous version stored incorrectly.
-const CACHE_NAME = "loose-change-shell-v2";
+const CACHE_NAME = "loose-change-shell-v3";
 const OFFLINE_URL = "/offline";
 const SHELL_URL = "/";
 

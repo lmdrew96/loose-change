@@ -103,21 +103,21 @@ export function SortFocus() {
 
   return (
     <div className="flex flex-1 flex-col">
-      {leftLabel && <p className="mb-2 text-right text-sm text-beaver">{leftLabel} left</p>}
+      {leftLabel && <p className="mb-2 text-right text-sm text-muted">{leftLabel} left</p>}
 
       <div className="flex min-h-0 flex-1 items-center justify-center">
         {loading ? (
           <div className="w-full max-w-md">
-            <SkeletonCards count={1} />
+            <SkeletonCards count={1} lid />
           </div>
         ) : !entry ? (
           <div className="text-center">
-            <p className="text-sm text-beaver">
-              {skipped > 0 ? "That's everything else." : "Nothing left to sort."}
+            <p className="text-sm text-muted">
+              {skipped > 0 ? "That's everything else." : "Jar's empty. Go catch something."}
             </p>
             {skipped > 0 && (
               <>
-                <p className="mt-1 text-sm text-beaver">
+                <p className="mt-1 text-sm text-muted">
                   {skipped === 1 ? "1 skipped entry is" : `${skipped} skipped entries are`} still
                   waiting in Sort.
                 </p>
@@ -126,7 +126,7 @@ export function SortFocus() {
                     setCursor(0);
                     setSkipped(0);
                   }}
-                  className="mt-3 min-h-11 px-2 text-sm text-gold underline"
+                  className="mt-3 min-h-11 px-2 text-sm text-copper-bright underline"
                 >
                   Go back through them
                 </button>
@@ -152,21 +152,21 @@ export function SortFocus() {
           onClick={() => setSendOpen(true)}
           disabled={!entry?.transcript}
           aria-haspopup="dialog"
-          className="min-h-12 rounded-lg bg-olive text-sm text-white disabled:opacity-30"
+          className="min-h-12 rounded-lg bg-copper text-sm font-bold text-on-copper hover:bg-copper-bright disabled:opacity-30"
         >
           Send…
         </button>
         <button
           onClick={handleKeep}
           disabled={!entry}
-          className="min-h-12 rounded-lg bg-gold text-sm font-medium text-jungle disabled:opacity-30"
+          className="min-h-12 rounded-lg border border-patina text-sm font-bold text-patina disabled:opacity-30"
         >
           Keep
         </button>
         <button
           onClick={handleDiscard}
           disabled={!entry}
-          className="min-h-12 rounded-lg border border-olive text-sm text-beaver hover:text-neutral-100 disabled:opacity-30"
+          className="min-h-12 rounded-lg border border-surface-raised text-sm text-muted hover:text-ink disabled:opacity-30"
         >
           Delete
         </button>
@@ -176,14 +176,14 @@ export function SortFocus() {
         <button
           onClick={handleSkip}
           disabled={!entry}
-          className="min-h-11 rounded-full px-4 text-sm text-beaver hover:text-gold disabled:opacity-30"
+          className="min-h-11 rounded-full px-4 text-sm text-muted hover:text-copper-bright disabled:opacity-30"
         >
           Skip for now →
         </button>
       </div>
       {sendOpen && entry && <SendSheet entry={entry} onClose={() => setSendOpen(false)} />}
       {/* Keyboard shortcuts only mean anything with a keyboard. */}
-      <p className="mt-1 hidden text-center text-xs text-beaver sm:block">K keep · D delete · S skip</p>
+      <p className="mt-1 hidden text-center text-xs text-muted sm:block">K keep · D delete · S skip</p>
     </div>
   );
 }
@@ -269,26 +269,26 @@ function FocusCard({
       // leaves room for the header, the action grid, the Skip affordance and
       // the nav bar without any of them going below the fold — lower on a
       // phone, where the grid takes two rows.
-      className={`flex max-h-[50vh] w-full max-w-md sm:max-h-[60vh] cursor-grab touch-pan-y flex-col rounded-lg border p-6 active:cursor-grabbing ${
-        intent === "keep" ? "border-gold" : intent === "discard" ? "border-beaver" : "border-olive"
+      className={`flex max-h-[50vh] w-full max-w-md sm:max-h-[60vh] cursor-grab touch-pan-y flex-col rounded-b-lg rounded-t-2xl border border-t-[3px] bg-surface p-6 active:cursor-grabbing ${
+        intent === "keep" ? "border-patina" : intent === "discard" ? "border-muted border-t-patina" : "border-surface-raised border-t-patina"
       }`}
     >
       {/* Colour alone carried the swipe intent, which is both a
-          colour-blindness problem (gold vs red on dark green) and the only
+          colour-blindness problem (the old gold vs red) and the only
           thing that made the gesture discoverable at all. */}
       <div
         aria-hidden
         className={`mb-2 h-5 text-sm font-medium transition-opacity ${
           intent === "keep"
-            ? "text-gold opacity-100"
+            ? "text-patina opacity-100"
             : intent === "discard"
-              ? "text-beaver opacity-100"
+              ? "text-muted opacity-100"
               : "opacity-0"
         }`}
       >
         {intent === "keep" ? "Keep →" : intent === "discard" ? "← Delete" : ""}
       </div>
-      <div className="mb-3 flex shrink-0 items-center gap-2 text-beaver">
+      <div className="mb-3 flex shrink-0 items-center gap-2 text-muted">
         {entry.captureMode === "voice" ? (
           <MicIcon size={16} />
         ) : entry.captureMode === "text" ? (

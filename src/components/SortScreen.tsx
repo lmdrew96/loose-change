@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { useConvexAuth, usePaginatedQuery } from "convex/react";
+import { useConvexAuth, usePaginatedQuery, useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import { EntryCard, SkeletonCards, type EntryWithAudio } from "@/components/EntryCard";
 import { SettingsLink } from "@/components/AppNav";
@@ -10,6 +10,7 @@ import { SortFocus } from "@/components/SortFocus";
 import { SendSheet } from "@/components/SendSheet";
 import { useEntryActions } from "@/components/useEntryActions";
 import { replaceQueryParams } from "@/lib/urlState";
+import { formatCount } from "@/lib/format";
 
 const PAGE_SIZE = 20;
 
@@ -27,11 +28,22 @@ const MODES = [
 export function SortScreen() {
   const searchParams = useSearchParams();
   const focus = searchParams.get("mode") === "focus";
+  const { isAuthenticated } = useConvexAuth();
+  const untriaged = useQuery(api.entries.getUntriagedCount, isAuthenticated ? {} : "skip");
 
   return (
-    <main className="flex flex-1 flex-col bg-jungle p-6 text-neutral-100">
+    <main className="flex flex-1 flex-col bg-page p-6 text-ink">
       <header className="mb-4 flex items-center justify-between gap-3">
-        <h1 className="font-heading text-2xl">Sort</h1>
+        <div>
+          <h1 className="font-heading text-2xl">Sort</h1>
+          {/* The coin counter: Atari numerals, the only place outside the tab
+              badge that font appears. */}
+          {untriaged && untriaged.count > 0 && (
+            <p className="mt-0.5 text-sm text-muted">
+              <span className="font-coin text-xs text-copper-bright">{formatCount(untriaged)}</span> in the jar
+            </p>
+          )}
+        </div>
         <SettingsLink />
       </header>
 
@@ -44,7 +56,7 @@ export function SortScreen() {
               aria-pressed={active}
               onClick={() => replaceQueryParams({ mode: mode.id === "focus" ? "focus" : null })}
               className={`min-h-11 rounded-full px-4 text-sm ${
-                active ? "bg-gold font-medium text-jungle" : "text-beaver hover:text-gold"
+                active ? "border border-patina bg-surface-raised font-bold text-ink" : "border border-transparent text-muted hover:text-copper-bright"
               }`}
             >
               {mode.label}
@@ -68,20 +80,22 @@ function SortList() {
     { initialNumItems: PAGE_SIZE },
   );
 
-  if (status === "LoadingFirstPage") return <SkeletonCards />;
+  if (status === "LoadingFirstPage") return <SkeletonCards lid />;
 
   return (
     <div className="flex-1 space-y-2">
-      {results.length === 0 && <p className="text-sm text-beaver">Nothing to sort. Everything you catch lands here.</p>}
+      {results.length === 0 && (
+        <p className="text-muted">Jar&rsquo;s empty. Go catch something.</p>
+      )}
       {results.map((entry) => (
         <SortCard key={entry._id} entry={entry} />
       ))}
       {status === "CanLoadMore" && (
-        <button onClick={() => loadMore(PAGE_SIZE)} className="min-h-11 w-full text-sm text-gold">
+        <button onClick={() => loadMore(PAGE_SIZE)} className="min-h-11 w-full text-sm text-copper-bright">
           Show more
         </button>
       )}
-      {status === "LoadingMore" && <SkeletonCards count={1} />}
+      {status === "LoadingMore" && <SkeletonCards count={1} lid />}
     </div>
   );
 }
@@ -91,7 +105,9 @@ function SortCard({ entry }: { entry: EntryWithAudio }) {
   const [editing, setEditing] = useState(false);
   const [sending, setSending] = useState(false);
 
-  const actionClass = "inline-flex min-h-11 items-center px-2 text-sm";
+  // One loud button per card: Send… in copper. Keep is a patina outline and
+  // Delete stays quiet, since the undo toast is the safety net.
+  const actionClass = "inline-flex min-h-11 items-center rounded-lg px-3 text-sm";
 
   return (
     <div>
@@ -100,20 +116,21 @@ function SortCard({ entry }: { entry: EntryWithAudio }) {
         editing={editing}
         onEditingChange={setEditing}
         editDetails
+        lid
         actions={
           <>
             <button
               onClick={() => setSending(true)}
               disabled={!entry.transcript}
               aria-haspopup="dialog"
-              className={`${actionClass} font-medium text-gold disabled:opacity-30`}
+              className={`${actionClass} bg-copper font-bold text-on-copper hover:bg-copper-bright disabled:opacity-30`}
             >
               Send…
             </button>
-            <button onClick={() => void keep(entry._id, { undoable: true })} className={`${actionClass} font-medium text-gold`}>
+            <button onClick={() => void keep(entry._id, { undoable: true })} className={`${actionClass} border border-patina font-bold text-patina`}>
               Keep
             </button>
-            <button onClick={() => void discard(entry._id)} className={`${actionClass} text-beaver hover:text-neutral-100`}>
+            <button onClick={() => void discard(entry._id)} className={`${actionClass} text-muted hover:text-ink`}>
               Delete
             </button>
             <button
@@ -121,7 +138,7 @@ function SortCard({ entry }: { entry: EntryWithAudio }) {
               disabled={editing || entry.transcript === null || entry.transcriptionStatus === "pending"}
               aria-label="More: edit text and details"
               title="Edit"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full text-lg text-beaver hover:text-gold disabled:opacity-30"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full text-lg text-muted hover:text-copper-bright disabled:opacity-30"
             >
               ⋯
             </button>

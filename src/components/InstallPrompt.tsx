@@ -64,13 +64,13 @@ export function InstallPrompt() {
   };
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 bg-olive px-4 py-3 text-sm text-white">
+    <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 bg-surface-raised px-4 py-3 text-sm text-ink">
       <span>Install Loose Change for quicker capture.</span>
       <div className="flex shrink-0 gap-2">
         <button onClick={dismiss} className="min-h-11 px-2 opacity-70 hover:opacity-100">
           Not now
         </button>
-        <button onClick={handleInstall} className="min-h-11 px-2 font-medium text-gold underline">
+        <button onClick={handleInstall} className="min-h-11 px-2 font-medium text-copper-bright underline">
           Install
         </button>
       </div>

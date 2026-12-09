@@ -29,7 +29,7 @@ export function OfflineNotice() {
   if (online || pathname === "/") return null;
 
   return (
-    <div role="status" className="bg-olive px-4 py-2 text-center text-sm text-white">
+    <div role="status" className="bg-surface-raised px-4 py-2 text-center text-sm text-ink">
       You&rsquo;re offline — your inbox and archive will load when you reconnect. Recording still works.
     </div>
   );

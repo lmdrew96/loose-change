@@ -52,20 +52,20 @@ function StuckCaptureRow({ capture }: { capture: PendingCapture }) {
   }
 
   return (
-    <li className="rounded-lg border border-olive p-3">
+    <li className="rounded-lg border border-surface-raised p-3">
       <div className="flex items-start gap-3">
-        <div className="mt-0.5 shrink-0 text-beaver">
+        <div className="mt-0.5 shrink-0 text-muted">
           {capture.captureMode === "voice" ? <MicIcon size={16} /> : <KeyboardIcon size={16} />}
         </div>
         <div className="min-w-0 flex-1">
           {capture.captureMode === "text" && (
             <p className="whitespace-pre-wrap text-base">{capture.transcript}</p>
           )}
-          <p className="mt-1 text-xs text-beaver">
+          <p className="mt-1 text-xs text-muted">
             {formatTimestamp(capture.capturedAt)} · tried {capture.attempts ?? 0} times
           </p>
           {capture.lastError && (
-            <p className="mt-1 break-words text-xs text-beaver">Last error: {capture.lastError}</p>
+            <p className="mt-1 break-words text-xs text-muted">Last error: {capture.lastError}</p>
           )}
         </div>
       </div>
@@ -75,12 +75,12 @@ function StuckCaptureRow({ capture }: { capture: PendingCapture }) {
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {confirming ? (
           <>
-            <button onClick={handleDiscard} className="min-h-11 rounded-lg bg-engineering px-4 text-sm text-white">
+            <button onClick={handleDiscard} className="min-h-11 rounded-lg border border-alert px-4 text-sm text-alert">
               Yes, delete for good
             </button>
             <button
               onClick={() => setConfirming(false)}
-              className="min-h-11 rounded-lg px-4 text-sm text-beaver hover:text-neutral-100"
+              className="min-h-11 rounded-lg px-4 text-sm text-muted hover:text-ink"
             >
               Cancel
             </button>
@@ -88,7 +88,7 @@ function StuckCaptureRow({ capture }: { capture: PendingCapture }) {
         ) : (
           <button
             onClick={() => setConfirming(true)}
-            className="min-h-11 rounded-lg border border-olive px-4 text-sm text-beaver hover:text-gold"
+            className="min-h-11 rounded-lg border border-surface-raised px-4 text-sm text-muted hover:text-copper-bright"
           >
             Delete
           </button>
@@ -97,11 +97,11 @@ function StuckCaptureRow({ capture }: { capture: PendingCapture }) {
       {/* Unlike discarding an entry, this has no 30-day undo: the capture never
           reached the server, so the copy on this device is the only one. */}
       {confirming && (
-        <p className="mt-2 text-xs text-beaver">
+        <p className="mt-2 text-xs text-muted">
           This capture only exists on this device, so deleting it can&rsquo;t be undone.
         </p>
       )}
-      <p role="status" aria-live="polite" className="text-xs text-engineering">
+      <p role="status" aria-live="polite" className="text-xs text-alert">
         {error}
       </p>
     </li>
@@ -138,15 +138,15 @@ export function StuckCaptures() {
 
   return (
     <section id="stuck-captures" className="mb-8">
-      <h2 className="mb-2 text-sm font-medium text-beaver">Captures that couldn&rsquo;t sync</h2>
-      <p className="mb-3 text-sm text-beaver">
+      <h2 className="mb-2 text-sm font-medium text-muted">Captures that couldn&rsquo;t sync</h2>
+      <p className="mb-3 text-sm text-muted">
         These have failed to upload several times. They&rsquo;ll keep trying on their own — delete one only if
         you&rsquo;re sure it&rsquo;s not coming through.
       </p>
       <button
         onClick={handleRetry}
         disabled={retrying}
-        className="mb-3 min-h-11 rounded-lg bg-olive px-4 text-sm text-white disabled:opacity-30"
+        className="mb-3 min-h-11 rounded-lg bg-surface-raised px-4 text-sm text-ink disabled:opacity-30"
       >
         {retrying ? "Trying…" : "Try again now"}
       </button>

@@ -25,12 +25,12 @@ const STEPS = [
  */
 export function Landing() {
   return (
-    <main className="flex flex-1 flex-col items-center bg-jungle px-4 py-12 text-neutral-100">
+    <main className="flex flex-1 flex-col items-center bg-page px-4 py-12 text-ink">
       <div className="flex w-full max-w-lg flex-col gap-12">
         <section className="flex flex-col items-center gap-4 text-center">
-          <h1 className="font-heading text-5xl text-gold">Loose Change</h1>
+          <h1 className="font-heading text-5xl text-copper-bright">Loose Change</h1>
           <p className="text-xl font-semibold">Catch the thought now. Decide what it is later.</p>
-          <p className="text-beaver">
+          <p className="text-muted">
             For the stray thoughts that show up while you&rsquo;re driving, falling asleep, or in the middle of
             literally anything else. One tap and it&rsquo;s saved. No tags, no titles, no deciding anything
             mid-thought.
@@ -38,13 +38,13 @@ export function Landing() {
           <div className="mt-2 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
             <Link
               href="/sign-up"
-              className="flex min-h-11 items-center justify-center rounded-lg bg-gold px-6 font-semibold text-jungle hover:bg-beaver"
+              className="flex min-h-11 items-center justify-center rounded-lg bg-copper px-6 font-semibold text-on-copper hover:bg-copper-bright"
             >
               Sign up
             </Link>
             <Link
               href="/sign-in"
-              className="flex min-h-11 items-center justify-center rounded-lg border border-olive px-6 text-beaver hover:text-gold"
+              className="flex min-h-11 items-center justify-center rounded-lg border border-surface-raised px-6 text-muted hover:text-copper-bright"
             >
               Sign in
             </Link>
@@ -52,20 +52,20 @@ export function Landing() {
         </section>
 
         <section aria-labelledby="how-it-works" className="flex flex-col gap-4">
-          <h2 id="how-it-works" className="font-heading text-2xl text-gold">
+          <h2 id="how-it-works" className="font-heading text-2xl text-copper-bright">
             How it works
           </h2>
           <ol className="flex flex-col gap-3">
             {STEPS.map(({ Icon, title, body }, i) => (
-              <li key={title} className="flex gap-4 rounded-lg border border-olive p-4">
-                <span className="mt-0.5 shrink-0 text-gold">
+              <li key={title} className="flex gap-4 rounded-lg border border-surface-raised p-4">
+                <span className="mt-0.5 shrink-0 text-copper-bright">
                   <Icon size={22} />
                 </span>
                 <div className="flex flex-col gap-1">
                   <h3 className="font-semibold">
                     {i + 1}. {title}
                   </h3>
-                  <p className="text-sm text-beaver">{body}</p>
+                  <p className="text-sm text-muted">{body}</p>
                 </div>
               </li>
             ))}
@@ -73,18 +73,18 @@ export function Landing() {
         </section>
 
         <section aria-labelledby="mcp" className="flex flex-col gap-2">
-          <h2 id="mcp" className="font-heading text-2xl text-gold">
+          <h2 id="mcp" className="font-heading text-2xl text-copper-bright">
             Claude can work the inbox too
           </h2>
-          <p className="text-beaver">
+          <p className="text-muted">
             Loose Change has its own MCP server. Connect it and Claude can read, search and triage your captures,
             or drop a new one in straight from a chat. (Handy for the thoughts that show up mid-conversation.)
           </p>
         </section>
 
-        <footer className="text-center text-sm text-beaver">
+        <footer className="text-center text-sm text-muted">
           Built by{" "}
-          <a href="https://adhdesigns.dev" className="underline hover:text-gold">
+          <a href="https://adhdesigns.dev" className="underline hover:text-copper-bright">
             ADHDesigns
           </a>
           . Apps built with chaos, designed with purpose.

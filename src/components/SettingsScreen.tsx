@@ -11,7 +11,42 @@ import { SendConnections } from "@/components/SendConnections";
 import { getOwnPendingCaptures } from "@/lib/offlineQueue";
 import { STATUS_LABELS } from "@/lib/labels";
 import { setTonesEnabled, useTonesEnabled } from "@/lib/recordingFeedback";
+import { setTheme, useThemePreference, type ThemePreference } from "@/lib/theme";
 import { getExistingPushSubscription, isPushSupported, subscribeToPush } from "@/lib/push";
+
+const THEME_OPTIONS: { value: ThemePreference; label: string }[] = [
+  { value: "system", label: "Match my device" },
+  { value: "dark", label: "Dark" },
+  { value: "light", label: "Light (Polished)" },
+];
+
+// Per device, like the record tones: a phone and a laptop can differ.
+function AppearanceSettings() {
+  const theme = useThemePreference();
+  return (
+    <section className="mb-8">
+      <h2 className="mb-2 text-sm font-medium text-muted">Appearance</h2>
+      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Colour theme">
+        {THEME_OPTIONS.map((option) => {
+          const active = theme === option.value;
+          return (
+            <button
+              key={option.value}
+              role="radio"
+              aria-checked={active}
+              onClick={() => setTheme(option.value)}
+              className={`min-h-11 rounded-full px-4 text-sm ${
+                active ? "border border-patina bg-surface-raised font-bold text-ink" : "border border-surface-raised text-muted hover:text-ink"
+              }`}
+            >
+              {option.label}
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
 
 export function SettingsScreen() {
   const { isAuthenticated } = useConvexAuth();
@@ -152,16 +187,16 @@ export function SettingsScreen() {
   }
 
   return (
-    <main className="flex flex-1 flex-col bg-jungle p-6 text-neutral-100">
+    <main className="flex flex-1 flex-col bg-page p-6 text-ink">
       <header className="mb-6">
         <h1 className="font-heading text-2xl">Settings</h1>
       </header>
 
       <section className="mb-8">
-        <h2 className="mb-2 text-sm font-medium text-beaver">Account</h2>
+        <h2 className="mb-2 text-sm font-medium text-muted">Account</h2>
         <p className="mb-3 text-sm">{user?.primaryEmailAddress?.emailAddress}</p>
         {unsyncedAtSignOut === null ? (
-          <button onClick={handleSignOut} className="min-h-11 rounded-lg bg-engineering px-4 text-sm text-white">
+          <button onClick={handleSignOut} className="min-h-11 rounded-lg bg-surface-raised px-4 text-sm text-ink">
             Sign out
           </button>
         ) : (
@@ -176,13 +211,13 @@ export function SettingsScreen() {
             <div className="flex gap-2">
               <button
                 onClick={() => void signOut({ redirectUrl: "/sign-in" })}
-                className="min-h-11 rounded-lg bg-engineering px-4 text-sm text-white"
+                className="min-h-11 rounded-lg bg-surface-raised px-4 text-sm text-ink"
               >
                 Sign out
               </button>
               <button
                 onClick={() => setUnsyncedAtSignOut(null)}
-                className="min-h-11 rounded-lg px-4 text-sm text-beaver hover:text-neutral-100"
+                className="min-h-11 rounded-lg px-4 text-sm text-muted hover:text-ink"
               >
                 Cancel
               </button>
@@ -190,6 +225,8 @@ export function SettingsScreen() {
           </div>
         )}
       </section>
+
+      <AppearanceSettings />
 
       <StuckCaptures />
 
@@ -199,9 +236,9 @@ export function SettingsScreen() {
           streaks, no framing about being behind — the README rules those out,
           and the point here is parity with the tool, not a dashboard. */}
       <section className="mb-8">
-        <h2 className="mb-2 text-sm font-medium text-beaver">Your captures</h2>
+        <h2 className="mb-2 text-sm font-medium text-muted">Your captures</h2>
         {stats === undefined ? (
-          <p className="text-sm text-beaver">Loading…</p>
+          <p className="text-sm text-muted">Loading…</p>
         ) : (
           <>
             <dl className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm">
@@ -214,13 +251,13 @@ export function SettingsScreen() {
                 ] as const
               ).map(([label, value]) => (
                 <div key={label} className="flex justify-between">
-                  <dt className="text-beaver">{label}</dt>
+                  <dt className="text-muted">{label}</dt>
                   <dd>{value}</dd>
                 </div>
               ))}
             </dl>
             {stats.capped && (
-              <p className="mt-2 text-xs text-beaver">
+              <p className="mt-2 text-xs text-muted">
                 Counts stop at 500 per status, so any 500 above means 500 or more.
               </p>
             )}
@@ -229,8 +266,8 @@ export function SettingsScreen() {
       </section>
 
       <section className="mb-8">
-        <h2 className="mb-2 text-sm font-medium text-beaver">Recording</h2>
-        <p className="mb-3 text-sm text-beaver">
+        <h2 className="mb-2 text-sm font-medium text-muted">Recording</h2>
+        <p className="mb-3 text-sm text-muted">
           Phones that support it vibrate once when recording starts and twice when it&rsquo;s saved, and the
           screen stays on while you record.
         </p>
@@ -239,7 +276,7 @@ export function SettingsScreen() {
             type="checkbox"
             checked={tonesEnabled}
             onChange={(e) => setTonesEnabled(e.target.checked)}
-            className="h-5 w-5 accent-gold"
+            className="h-5 w-5 accent-copper"
           />
           Also play a short sound when recording starts and stops (this device only)
         </label>
@@ -248,8 +285,8 @@ export function SettingsScreen() {
       {/* Explained up front, so "Audio was cleared" on an old card isn't the
           first you hear of it. */}
       <section className="mb-8">
-        <h2 className="mb-2 text-sm font-medium text-beaver">What happens to your captures</h2>
-        <ul className="list-disc space-y-1 pl-5 text-sm text-beaver">
+        <h2 className="mb-2 text-sm font-medium text-muted">What happens to your captures</h2>
+        <ul className="list-disc space-y-1 pl-5 text-sm text-muted">
           <li>Everything waiting in Sort stays, audio included, until you sort it.</li>
           <li>Once sorted, a voice memo&rsquo;s audio is kept for 30 days. The transcript stays.</li>
           <li>Deleted captures can be restored from Kept › Deleted for 30 days, then they&rsquo;re removed for good.</li>
@@ -260,21 +297,21 @@ export function SettingsScreen() {
 
       {pushEnabled !== null && (
         <section className="mb-8">
-          <h2 className="mb-2 text-sm font-medium text-beaver">Reminders</h2>
-          <p className="mb-3 text-sm text-beaver">
+          <h2 className="mb-2 text-sm font-medium text-muted">Reminders</h2>
+          <p className="mb-3 text-sm text-muted">
             A notification when thoughts are waiting in Sort, at a time you pick. It says how many and
             quotes the oldest one, and if Sort is empty it stays quiet. The time is per device.
           </p>
           <button
             onClick={handleTogglePush}
             disabled={pushBusy}
-            className="rounded-lg bg-olive min-h-11 px-4 text-sm text-white disabled:opacity-30"
+            className="rounded-lg bg-surface-raised min-h-11 px-4 text-sm text-ink disabled:opacity-30"
           >
             {pushEnabled ? "Turn off reminders" : "Turn on reminders"}
           </button>
           {pushEnabled && pushEndpoint && <ReminderSettings endpoint={pushEndpoint} />}
           {pushError && (
-            <p role="status" aria-live="polite" className="mt-2 text-sm text-engineering">
+            <p role="status" aria-live="polite" className="mt-2 text-sm text-alert">
               {pushError}
             </p>
           )}
@@ -282,18 +319,18 @@ export function SettingsScreen() {
       )}
 
       <section>
-        <h2 className="mb-2 text-sm font-medium text-beaver">MCP connection</h2>
-        <p className="mb-3 text-sm text-beaver">
+        <h2 className="mb-2 text-sm font-medium text-muted">MCP connection</h2>
+        <p className="mb-3 text-sm text-muted">
           Use this URL to connect your own MCP client (e.g. Claude Code) to your Loose Change entries. Each
           person gets their own — nobody else can use yours without this exact link.
         </p>
         {mcpUrl ? (
           <div className="space-y-2">
-            <div className="break-all rounded-lg border border-olive p-3 text-xs">{mcpUrl}</div>
+            <div className="break-all rounded-lg border border-surface-raised p-3 text-xs">{mcpUrl}</div>
             <div className="flex gap-2">
               <button
                 onClick={handleCopy}
-                className="rounded-lg bg-gold min-h-11 px-4 text-sm font-medium text-jungle"
+                className="rounded-lg bg-copper min-h-11 px-4 text-sm font-medium text-on-copper"
               >
                 {copyState === "copied" ? "Copied ✓" : "Copy"}
               </button>
@@ -305,13 +342,13 @@ export function SettingsScreen() {
                 <>
                   <button
                     onClick={handleRegenerate}
-                    className="rounded-lg bg-engineering min-h-11 px-4 text-sm text-white"
+                    className="rounded-lg border border-alert min-h-11 px-4 text-sm text-alert"
                   >
                     Yes, regenerate
                   </button>
                   <button
                     onClick={() => setConfirmingRegenerate(false)}
-                    className="rounded-lg min-h-11 px-4 text-sm text-beaver hover:text-neutral-100"
+                    className="rounded-lg min-h-11 px-4 text-sm text-muted hover:text-ink"
                   >
                     Cancel
                   </button>
@@ -319,28 +356,28 @@ export function SettingsScreen() {
               ) : (
                 <button
                   onClick={() => setConfirmingRegenerate(true)}
-                  className="rounded-lg bg-olive min-h-11 px-4 text-sm text-white"
+                  className="rounded-lg bg-surface-raised min-h-11 px-4 text-sm text-ink"
                 >
                   Regenerate
                 </button>
               )}
             </div>
             {confirmingRegenerate && (
-              <p className="text-sm text-beaver">
+              <p className="text-sm text-muted">
                 This replaces your URL. Any MCP client using the old one stops working until you paste
                 the new URL in.
               </p>
             )}
             {/* A button isn't a live region — announce from a sibling so a
                 screen reader hears the outcome, not a relabelled control. */}
-            <p role="status" aria-live="polite" className="min-h-5 text-sm text-beaver">
+            <p role="status" aria-live="polite" className="min-h-5 text-sm text-muted">
               {copyState === "copied" && "Copied to clipboard."}
               {copyState === "failed" && "Couldn't copy — select the URL above and copy it manually."}
               {tokenError}
             </p>
           </div>
         ) : (
-          <p className="text-sm text-beaver">{tokenError ?? "Loading…"}</p>
+          <p className="text-sm text-muted">{tokenError ?? "Loading…"}</p>
         )}
       </section>
     </main>

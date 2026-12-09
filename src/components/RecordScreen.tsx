@@ -79,9 +79,25 @@ function RecordingTimer() {
   }, []);
 
   return (
-    <p aria-hidden className="font-mono text-sm text-beaver">
+    <p aria-hidden className="text-sm tabular-nums text-muted">
       {formatElapsed(elapsedMs)}
     </p>
+  );
+}
+
+// A coin dropping into the jar: what "saved" looks like. Mounted only for the
+// moment after a save, so the animation plays once per capture. Decorative
+// (the "Saved ✓" text carries the news) and hidden entirely under
+// prefers-reduced-motion — see .coin-drop in globals.css.
+function CoinDrop() {
+  return (
+    <span aria-hidden className="relative inline-block h-10 w-8 align-middle">
+      <span className="coin coin-drop absolute left-1/2 top-0 -ml-2 h-4 w-4 rounded-full" />
+      <svg viewBox="0 0 32 40" className="absolute inset-0 h-full w-full text-patina" fill="none" stroke="currentColor" strokeWidth="2">
+        <path d="M9 12h14M10 12c-3 3-4 7-4 12v6a6 6 0 0 0 6 6h8a6 6 0 0 0 6-6v-6c0-5-1-9-4-12" strokeLinecap="round" />
+        <path d="M8 8h16v4H8z" strokeLinejoin="round" />
+      </svg>
+    </span>
   );
 }
 
@@ -306,12 +322,12 @@ export function RecordScreen() {
   if (view === "text") {
     return (
       <>
-      <main className="flex flex-1 flex-col bg-jungle p-6 text-neutral-100">
+      <main className="flex flex-1 flex-col bg-page p-6 text-ink">
         <div className="flex justify-end">
           <button
             onClick={() => setView("voice-idle")}
             aria-label="Back to voice capture"
-            className="rounded-full p-3 text-beaver hover:text-neutral-100"
+            className="rounded-full p-3 text-muted hover:text-ink"
           >
             <MicIcon />
           </button>
@@ -328,7 +344,7 @@ export function RecordScreen() {
             }
           }}
           placeholder="What's on your mind..."
-          className="mt-4 flex-1 resize-none bg-transparent text-lg outline-none placeholder:text-beaver"
+          className="mt-4 flex-1 resize-none bg-transparent text-lg outline-none placeholder:text-muted"
         />
         <div className="mt-2">
           <button
@@ -336,43 +352,48 @@ export function RecordScreen() {
             onClick={toggleDetails}
             aria-expanded={detailsOpen}
             aria-controls="capture-details"
-            className="min-h-11 text-sm text-beaver hover:text-gold"
+            className="min-h-11 text-sm text-muted hover:text-copper-bright"
           >
             {detailsOpen ? "Hide details" : "Add details (optional)"}
           </button>
           {detailsOpen && (
             <div id="capture-details" className="mt-2 space-y-3">
               <div>
-                <span className="mb-1 block text-sm text-beaver">Might go to</span>
+                <span className="mb-1 block text-sm text-muted">Might go to</span>
                 <MightGoToPicker value={mightGoTo} onChange={setMightGoTo} />
               </div>
               <label className="block">
-                <span className="mb-1 block text-sm text-beaver">Title</span>
+                <span className="mb-1 block text-sm text-muted">Title</span>
                 <input
                   value={detailTitle}
                   onChange={(e) => setDetailTitle(e.target.value)}
-                  className="min-h-11 w-full rounded-lg border border-olive bg-transparent px-3 text-base text-neutral-100 outline-none focus:border-gold"
+                  className="min-h-11 w-full rounded-lg border border-surface-raised bg-transparent px-3 text-base text-ink outline-none focus:border-patina"
                 />
               </label>
               <label className="block">
-                <span className="mb-1 block text-sm text-beaver">Note / context</span>
+                <span className="mb-1 block text-sm text-muted">Note / context</span>
                 <textarea
                   value={detailNote}
                   onChange={(e) => setDetailNote(e.target.value)}
                   rows={2}
-                  className="w-full resize-y rounded-lg border border-olive bg-transparent px-3 py-2 text-base text-neutral-100 outline-none focus:border-gold"
+                  className="w-full resize-y rounded-lg border border-surface-raised bg-transparent px-3 py-2 text-base text-ink outline-none focus:border-patina"
                 />
               </label>
             </div>
           )}
         </div>
-        <button
-          onClick={saveText}
-          disabled={!textValue.trim()}
-          className="mt-4 rounded-lg bg-gold py-3 font-medium text-jungle disabled:opacity-30"
-        >
-          {textSaved ? "Saved ✓" : "Save"}
-        </button>
+        <div className="mt-4 flex items-center gap-3">
+          <button
+            onClick={saveText}
+            disabled={!textValue.trim()}
+            className="flex-1 rounded-lg bg-copper py-3 font-bold text-on-copper hover:bg-copper-bright disabled:opacity-30"
+          >
+            {textSaved ? "Saved ✓" : "Save"}
+          </button>
+          {/* The jar sits beside Save (copper on copper would hide the coin).
+              Its slot is always reserved so saving doesn't shift the button. */}
+          <span className="w-8 shrink-0">{textSaved && <CoinDrop />}</span>
+        </div>
       </main>
       <AppNav />
       </>
@@ -381,7 +402,7 @@ export function RecordScreen() {
 
   return (
     <>
-    <main className="flex flex-1 flex-col bg-jungle p-4">
+    <main className="flex flex-1 flex-col bg-page p-4">
       {/* In normal flow rather than absolutely placed: with Settings named
           (not an icon), a centred title on top of it collided on a phone.
           The untriaged count used to sit here as an inbox icon; it's on the
@@ -390,12 +411,12 @@ export function RecordScreen() {
         <div className="flex flex-col items-start gap-0.5">
           <SettingsLink />
           {syncCounts.waiting > 0 && (
-            <span className="pl-2 text-xs text-beaver">{syncCounts.waiting} pending sync</span>
+            <span className="pl-2 text-xs text-muted">{syncCounts.waiting} pending sync</span>
           )}
           {/* Plain text, not an alert — no red badges per the README. The detail
               and the discard live in Settings, keeping Record to one action. */}
           {syncCounts.stuck > 0 && (
-            <Link href="/settings#stuck-captures" className="inline-flex min-h-11 items-center pl-2 text-xs text-beaver underline hover:text-gold">
+            <Link href="/settings#stuck-captures" className="inline-flex min-h-11 items-center pl-2 text-xs text-muted underline hover:text-copper-bright">
               {syncCounts.stuck === 1 ? "1 capture couldn't sync" : `${syncCounts.stuck} captures couldn't sync`}
             </Link>
           )}
@@ -403,24 +424,25 @@ export function RecordScreen() {
         <button
           onClick={() => setView("text")}
           aria-label="Switch to text capture"
-          className="rounded-full p-3 text-beaver hover:text-gold"
+          className="rounded-full p-3 text-muted hover:text-copper-bright"
         >
           <KeyboardIcon />
         </button>
       </div>
 
-      <h1 className="font-heading mt-2 text-center text-4xl text-gold">Loose Change</h1>
+      <h1 className="font-heading mt-2 text-center text-4xl text-copper-bright">Loose Change</h1>
 
       <div className="flex flex-1 flex-col items-center justify-center gap-4">
       <button
         onClick={view === "voice-recording" ? stopRecording : startRecording}
         aria-label={view === "voice-recording" ? "Stop recording" : "Start recording"}
-        className={`flex h-32 w-32 items-center justify-center rounded-full text-neutral-100 transition-colors ${
+        // Always the copper coin. Recording adds a patina ring (and the stop
+        // icon), so the state never rests on colour alone and copper stays
+        // the only loud colour on the screen.
+        className={`coin flex h-32 w-32 items-center justify-center rounded-full transition-[filter] ${
           view === "voice-recording"
-            ? "bg-engineering motion-safe:animate-pulse"
-            : view === "saved"
-              ? "bg-gold text-jungle"
-              : "bg-olive hover:bg-beaver"
+            ? "ring-4 ring-patina ring-offset-4 ring-offset-page motion-safe:animate-pulse"
+            : "hover:brightness-110"
         }`}
       >
         {view === "saved" ? (
@@ -438,20 +460,24 @@ export function RecordScreen() {
         <button
           onClick={cancelRecording}
           aria-label="Cancel recording without saving"
-          className="flex items-center gap-1.5 rounded-full p-3 text-sm text-beaver hover:text-engineering"
+          className="flex items-center gap-1.5 rounded-full p-3 text-sm text-muted hover:text-alert"
         >
           <XIcon size={16} />
           Cancel
         </button>
       )}
 
-      {view === "saved" && <p className="text-sm text-gold">Saved ✓</p>}
+      {view === "saved" && (
+        <p className="flex items-center gap-2 text-sm text-copper-bright">
+          Saved ✓ <CoinDrop />
+        </p>
+      )}
       {micError && (
         <div role="alert" className="flex max-w-sm flex-col items-center gap-2 text-center">
-          <p className="text-sm text-engineering">{micError}</p>
+          <p className="text-sm text-alert">{micError}</p>
           <button
             onClick={startRecording}
-            className="min-h-11 rounded-lg border border-olive px-4 text-sm text-beaver hover:text-gold"
+            className="min-h-11 rounded-lg border border-surface-raised px-4 text-sm text-muted hover:text-copper-bright"
           >
             Try again
           </button>

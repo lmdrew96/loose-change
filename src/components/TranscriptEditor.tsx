@@ -87,29 +87,29 @@ export function TranscriptEditor({
         autoFocus
         aria-label="Edit transcript"
         rows={5}
-        className="w-full resize-y rounded-lg border border-olive bg-transparent p-3 text-base text-neutral-100 outline-none focus:border-gold"
+        className="w-full resize-y rounded-lg border border-surface-raised bg-transparent p-3 text-base text-ink outline-none focus:border-patina"
       />
       {withDetails && (
         <div className="mt-3 space-y-3">
           <label className="block">
-            <span className="mb-1 block text-sm text-beaver">Title (optional)</span>
+            <span className="mb-1 block text-sm text-muted">Title (optional)</span>
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="min-h-11 w-full rounded-lg border border-olive bg-transparent px-3 text-base text-neutral-100 outline-none focus:border-gold"
+              className="min-h-11 w-full rounded-lg border border-surface-raised bg-transparent px-3 text-base text-ink outline-none focus:border-patina"
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-sm text-beaver">Note (optional)</span>
+            <span className="mb-1 block text-sm text-muted">Note (optional)</span>
             <textarea
               value={note}
               onChange={(e) => setNote(e.target.value)}
               rows={2}
-              className="w-full resize-y rounded-lg border border-olive bg-transparent px-3 py-2 text-base text-neutral-100 outline-none focus:border-gold"
+              className="w-full resize-y rounded-lg border border-surface-raised bg-transparent px-3 py-2 text-base text-ink outline-none focus:border-patina"
             />
           </label>
           <div>
-            <span className="mb-1 block text-sm text-beaver">Might go to</span>
+            <span className="mb-1 block text-sm text-muted">Might go to</span>
             <MightGoToPicker value={mightGoTo} onChange={setMightGoTo} />
           </div>
         </div>
@@ -118,19 +118,19 @@ export function TranscriptEditor({
         <button
           onClick={() => void save()}
           disabled={saving}
-          className="min-h-11 rounded-lg bg-gold px-4 text-sm font-medium text-jungle disabled:opacity-30"
+          className="min-h-11 rounded-lg bg-copper px-4 text-sm font-medium text-on-copper disabled:opacity-30"
         >
           {saving ? "Saving…" : "Save"}
         </button>
         <button
           onClick={onDone}
           disabled={saving}
-          className="min-h-11 rounded-lg px-4 text-sm text-beaver hover:text-neutral-100"
+          className="min-h-11 rounded-lg px-4 text-sm text-muted hover:text-ink"
         >
           Cancel
         </button>
       </div>
-      <p role="status" aria-live="polite" className="mt-1 text-sm text-engineering">
+      <p role="status" aria-live="polite" className="mt-1 text-sm text-alert">
         {error}
       </p>
     </div>
@@ -170,14 +170,14 @@ export function TranscriptActions({ entry, onEdit }: { entry: EditableEntry; onE
     <div className="mt-2 flex flex-wrap items-center gap-2" onPointerDown={(e) => e.stopPropagation()}>
       <button
         onClick={onEdit}
-        className="min-h-11 rounded-lg border border-olive px-4 text-sm text-beaver hover:text-gold"
+        className="min-h-11 rounded-lg border border-surface-raised px-4 text-sm text-muted hover:text-copper-bright"
       >
         Edit transcript
       </button>
       {isEdited(entry) && (
         <button
           onClick={() => void revert()}
-          className="min-h-11 rounded-lg px-4 text-sm text-beaver underline hover:text-gold"
+          className="min-h-11 rounded-lg px-4 text-sm text-muted underline hover:text-copper-bright"
         >
           Revert to original
         </button>
